@@ -234,11 +234,7 @@ Q.exports(function (options, index, columnElement, data) {
 	$(".Communities_profile_logout button", columnElement).plugin('Q/clickable', {
 		onInvoke: function () {
 			$(this).addClass('Q_working');
-			Q.Users.logout({
-				onSuccess: function () {
-					window.location.href = Q.info.baseUrl;
-				}
-			});
+			Q.Users.logout();
 		}
 	});
 
