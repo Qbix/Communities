@@ -51,3 +51,10 @@
     overflow: hidden;
     background-size: 40px;
 }
+@media (prefers-color-scheme: dark) {
+    .Communities_roles_tool .Communities_roles_label[data-label="Users/owners"] {
+        filter: invert(100%);
+        -webkit-filter: invert(100%);
+        color: #000;
+    }
+}
