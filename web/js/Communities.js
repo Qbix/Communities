@@ -1148,27 +1148,38 @@ Q.Tool.onActivate("id:Q_columns-Communities").set(function () {
 	), 'Communities');
 
 	// If someone clicks on avatars in certain contexts, open their profile
-	// Only consume the gesture when a columns tool can actually open a profile;
-	// otherwise leave the event alone so other handlers (e.g. page click) can run.
-	$('body').off(Q.Pointer.fastclick, Communities.usersAvatarSelector).on(Q.Pointer.fastclick, Communities.usersAvatarSelector, function (e) {
-		var columns = Q.Tool.byId("Q_columns-Communities")
-			|| Q.Tool.from($(this).closest(".Q_tool.Q_columns_tool"), "Q/columns");
-		if (!columns) {
-			return;
-		}
-		e.stopPropagation();
-		var userId = this.Q('Users/avatar').state.userId;
-		if (!userId) {
-			return;
-		}
+	// Only consume the gesture when the target columns tool can actually open it,
+	// and unbind when Q_columns-Communities is removed so other pages (e.g. after
+	// SPA tab switches) don't have touchend/click swallowed on touchscreens.
+	var avatarClickEvent = [Q.Pointer.fastclick, '.Communities_avatar'];
+	$('body').off(avatarClickEvent, Communities.usersAvatarSelector)
+		.on(avatarClickEvent, Communities.usersAvatarSelector, function (e) {
+			var avatarTool = this.Q && this.Q('Users/avatar');
+			var userId = avatarTool && avatarTool.state && avatarTool.state.userId;
+			if (!userId) {
+				return;
+			}
+			var isCommunity = Users.isCommunityId(userId);
+			var targetColumns = Q.Tool.byId("Q_columns-Communities")
+				|| (!isCommunity && Q.Tool.from($(this).closest(".Q_tool.Q_columns_tool"), "Q/columns"));
+			if (!targetColumns) {
+				return;
+			}
+			e.stopPropagation();
 
-		if (Users.isCommunityId(userId)) {
-			Communities.openCommunityProfile.call(this, userId);
-		} else {
-			Communities.openUserProfile.call(this, userId);
+			if (isCommunity) {
+				Communities.openCommunityProfile.call(this, userId);
+			} else {
+				Communities.openUserProfile.call(this, userId);
+			}
+			return false;
+		});
+	columns.Q.beforeRemove.set(function () {
+		var active = Q.Tool.byId("Q_columns-Communities");
+		if (!active || active === columns) {
+			$('body').off(avatarClickEvent, Communities.usersAvatarSelector);
 		}
-		return false;
-	});
+	}, 'Communities');
 }, 'Communities');
 
 Q.Tool.onActivate('Travel/trips').set(function () {
