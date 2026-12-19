@@ -262,12 +262,6 @@ Q.exports(function (options, index, columnElement, data) {
 		}
 	});
 
-	$(".Communities_connected_account_button", columnElement).plugin('Q/clickable', {
-		onInvoke: function () {
-			document.location.href = Q.url('Assets/connected');
-		}
-	});
-
 	// Only rendered server-side for users who actually hold the payout
 	// role (see Communities/me/response/column.php's $canWithdraw), so no
 	// extra role check is needed here -- same Assets/creditsWithdraw

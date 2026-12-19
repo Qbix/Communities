@@ -12,11 +12,7 @@
     </div>
 </div>
 <br>
-<?php if (!empty($stripeConfigured)) { ?>
-<button class="Q_button Q_aspect_who Communities_connected_account_button" data-ready="<?=$accountReady?>">
-	<?= $payment['ConnectAccount'] ?>
-</button>
-<?php } ?>
+<?= Q::tool('Assets/stripe/connected') ?>
 <button class="Q_button Q_aspect_who Communities_buy_credits_button">
 	<?= $people['BuyCredits'] ?>
 </button>
