@@ -12,6 +12,7 @@
     </div>
 </div>
 <br>
+<div class="Communities_me_credits_buttons">
 <?= Q::tool('Assets/stripe/connected') ?>
 <button class="Q_button Q_aspect_who Communities_buy_credits_button">
 	<?= $people['BuyCredits'] ?>
@@ -21,3 +22,4 @@
 	<?= $people['WithdrawCredits'] ?>
 </button>
 <?php } ?>
+</div>
