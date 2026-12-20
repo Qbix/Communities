@@ -35,7 +35,7 @@
             
             foreach ($results as $tab => $column) {
                 if ($tab == 'external') {
-                    echo '<span class="Communities_tab '. ($i==0 ? 'Q_current' : '').' Streams_aspect_'.$tab.' icon-external" data-val="'.$tab.'" data-touchlabel="'.$tab.'"></span>';    
+                    echo '<span class="Communities_tab '. ($i==0 ? 'Q_current' : '').' Streams_aspect_'.$tab.' qp-users-external" data-val="'.$tab.'" data-touchlabel="'.$tab.'"></span>';    
                 } else {
                     echo '<span class="Communities_tab '. ($i==0 ? 'Q_current' : '').' Streams_aspect_'.$tab.'" data-val="'.$tab.'" data-touchlabel="'.$tab.'"></span>';
                 }

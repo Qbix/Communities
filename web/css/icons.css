@@ -38,9 +38,9 @@
   font-style: normal;
 }
 
-[class^="qp-communities"], [class*=" qp-communities"], .Q_close {
-  /* use !important to prevent issues with browser extensions that change fonts */
-  font-family: 'qplatform-communities' !important;
+[class^="qp-communities"],
+[class*=" qp-communities"],
+.Q_close {
   speak: none;
   font-style: normal;
   font-weight: normal;
@@ -56,6 +56,12 @@
   min-width: 10px;
   min-height: 10px;
   display: inline-block;
+}
+[class^="qp-communities"]:before,
+[class*=" qp-communities"]:before,
+.Q_close:before {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: 'qplatform-communities' !important;
 }
 .qp-communities-crown:before {
 	content: "\e957";

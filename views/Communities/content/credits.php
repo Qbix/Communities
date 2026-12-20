@@ -12,9 +12,14 @@
     </div>
 </div>
 <br>
-<button class="Q_button Q_aspect_who Communities_connected_account_button" data-ready="<?=$accountReady?>">
-	<?= $payment['ConnectAccount'] ?>
-</button>
+<div class="Communities_me_credits_buttons">
+<?= Q::tool('Assets/stripe/connected') ?>
 <button class="Q_button Q_aspect_who Communities_buy_credits_button">
 	<?= $people['BuyCredits'] ?>
 </button>
+<?php if (!empty($canWithdraw)) { ?>
+<button class="Q_button Q_aspect_who Communities_withdraw_credits_button">
+	<?= $people['WithdrawCredits'] ?>
+</button>
+<?php } ?>
+</div>

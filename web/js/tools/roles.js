@@ -136,6 +136,7 @@ Q.Tool.define("Communities/roles", function () {
 				});
 				if (found) {
 					$('<span class="Communities_roles_label" />')
+						.attr('data-label', label.label)
 						.text(label.title)
 						.css("background-image", 'url(\"' + label.iconUrl(state.icon) + '\")')
 						.appendTo($toolElement);

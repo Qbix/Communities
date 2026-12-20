@@ -43,3 +43,13 @@
 .Communities_me_credits .Assets_history_tool {
 	overflow: auto;
 }
+.Communities_me_credits_buttons {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 10px;
+}
+.Communities_me_credits_buttons > * {
+	flex-shrink: 0;
+}

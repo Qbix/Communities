@@ -822,8 +822,9 @@ var Communities = Q.Communities = Q.plugins.Communities = {
 			? options : {};
 		// The old sessionCount > 1 bail made "existing user invited into a new
 		// community" impossible -- which is exactly the case onboarding is for.
-		// The onboarding tool already skips steps that are filled in, so a
-		// complete user completes immediately.
+		// Callers should check accountStatus first: the tool skips filled-in
+		// steps, but never "name" (dontSkip), so a complete user would still
+		// see the "Get started" screen.
 		if (!Q.Users.loggedInUser) {
 			return Q.handle(callback);
 		}
@@ -1044,9 +1045,24 @@ Q.Tool.onActivate("Communities/conversation/composer").set(function () {
 
 // Runs whether they accepted or declined, and on the server-side auto-accept
 // path where no dialog was ever shown.
+// Ask the server first, the same way Users.login does before onRequireComplete:
+// the onboarding tool never skips its "name" step (dontSkip), so starting it
+// for a user who already onboarded shows a pointless "Get started" screen.
 Streams.onInviteResolved.set(function (accepted, params) {
-	Communities.startOnboarding(null, {
-		communityId: params && params.communityId
+	if (!Users.loggedInUser) {
+		return;
+	}
+	var url = Users.login.options.accountStatusURL || 'Communities/accountStatus';
+	Q.req(url, 'accountStatus', function (err, response) {
+		var fem = Q.firstErrorMessage(err, response);
+		if (fem) {
+			console.warn('Communities: accountStatus error (onboarding anyway):', fem);
+		} else if (Q.getObject('slots.accountStatus', response) === 'complete') {
+			return; // nothing to onboard
+		}
+		Communities.startOnboarding(null, {
+			communityId: params && params.communityId
+		});
 	});
 }, 'Communities');
 
@@ -1132,27 +1148,38 @@ Q.Tool.onActivate("id:Q_columns-Communities").set(function () {
 	), 'Communities');
 
 	// If someone clicks on avatars in certain contexts, open their profile
-	// Only consume the gesture when a columns tool can actually open a profile;
-	// otherwise leave the event alone so other handlers (e.g. page click) can run.
-	$('body').off(Q.Pointer.fastclick, Communities.usersAvatarSelector).on(Q.Pointer.fastclick, Communities.usersAvatarSelector, function (e) {
-		var columns = Q.Tool.byId("Q_columns-Communities")
-			|| Q.Tool.from($(this).closest(".Q_tool.Q_columns_tool"), "Q/columns");
-		if (!columns) {
-			return;
-		}
-		e.stopPropagation();
-		var userId = this.Q('Users/avatar').state.userId;
-		if (!userId) {
-			return;
-		}
+	// Only consume the gesture when the target columns tool can actually open it,
+	// and unbind when Q_columns-Communities is removed so other pages (e.g. after
+	// SPA tab switches) don't have touchend/click swallowed on touchscreens.
+	var avatarClickEvent = [Q.Pointer.fastclick, '.Communities_avatar'];
+	$('body').off(avatarClickEvent, Communities.usersAvatarSelector)
+		.on(avatarClickEvent, Communities.usersAvatarSelector, function (e) {
+			var avatarTool = this.Q && this.Q('Users/avatar');
+			var userId = avatarTool && avatarTool.state && avatarTool.state.userId;
+			if (!userId) {
+				return;
+			}
+			var isCommunity = Users.isCommunityId(userId);
+			var targetColumns = Q.Tool.byId("Q_columns-Communities")
+				|| (!isCommunity && Q.Tool.from($(this).closest(".Q_tool.Q_columns_tool"), "Q/columns"));
+			if (!targetColumns) {
+				return;
+			}
+			e.stopPropagation();
 
-		if (Users.isCommunityId(userId)) {
-			Communities.openCommunityProfile.call(this, userId);
-		} else {
-			Communities.openUserProfile.call(this, userId);
+			if (isCommunity) {
+				Communities.openCommunityProfile.call(this, userId);
+			} else {
+				Communities.openUserProfile.call(this, userId);
+			}
+			return false;
+		});
+	columns.Q.beforeRemove.set(function () {
+		var active = Q.Tool.byId("Q_columns-Communities");
+		if (!active || active === columns) {
+			$('body').off(avatarClickEvent, Communities.usersAvatarSelector);
 		}
-		return false;
-	});
+	}, 'Communities');
 }, 'Communities');
 
 Q.Tool.onActivate('Travel/trips').set(function () {

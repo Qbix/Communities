@@ -73,28 +73,28 @@
 .Q_layout_widebar #dashboard:not([data-style="icons"]) .Q_tabs_alreadyVisible {
 	margin-left: 10px;
 }
-.Q_layout_widebar[data-dashboard-position="top"] #dashboard .Q_tabs_tab.Q_current,
-.Q_layout_widebar[data-dashboard-position="top"] #dashboard .Q_tabs_tab.Q_mouseover {
-	border-bottom: solid 2px var(--dashboard-current-color, var(--dashboard-main-color));
-}
-.Q_layout_mobile[data-dashboard-position="top"] #dashboard .Q_tabs_tab.Q_current,
-.Q_layout_mobile[data-dashboard-position="top"] #dashboard .Q_tabs_tab.Q_mouseover {
-	border-bottom: solid 2px var(--dashboard-mobile-current-color, var(--dashboard-mobile-color));
-}
-.Q_layout_widebar[data-dashboard-position="top"] #dashboard .Q_tabs_compact .Q_tabs_tab.Q_current,
-.Q_layout_mobile[data-dashboard-position="top"] #dashboard .Q_tabs_compact .Q_tabs_tab.Q_current {
+:is(.Q_layout_widebar, .Q_layout_mobile)[data-dashboard-position="top"] #dashboard .Q_tabs_tab {
 	border-bottom: solid 2px transparent;
 }
-.Q_layout_widebar[data-dashboard-position="bottom"] #dashboard .Q_tabs_tab.Q_current,
-.Q_layout_widebar[data-dashboard-position="bottom"] #dashboard .Q_tabs_tab.Q_mouseover {
-	border-top: solid 2px var(--dashboard-current-color, var(--dashboard-mobile-color));
+:is(.Q_layout_widebar, .Q_layout_mobile)[data-dashboard-position="bottom"] #dashboard .Q_tabs_tab {
+	border-top: solid 2px transparent;
 }
-.Q_layout_mobile[data-dashboard-position="bottom"] #dashboard .Q_tabs_tab.Q_current,
-.Q_layout_mobile[data-dashboard-position="bottom"] #dashboard .Q_tabs_tab.Q_mouseover {
-	border-top: solid 2px var(--dashboard-mobile-current-color, var(--dashboard-mobile-color));
+:is(.Q_layout_widebar, .Q_layout_mobile)[data-dashboard-position="top"] #dashboard .Q_tabs_tab.Q_current {
+	border-bottom-color: var(--dashboard-current-color, var(--dashboard-main-color));
 }
-.Q_layout_widebar[data-dashboard-position="bottom"] #dashboard .Q_tabs_compact .Q_tabs_tab.Q_current,
-.Q_layout_mobile[data-dashboard-position="bottom"] #dashboard .Q_tabs_compact .Q_tabs_tab.Q_current {
+:is(.Q_layout_widebar, .Q_layout_mobile)[data-dashboard-position="top"] #dashboard .Q_tabs_tab.Q_current {
+	border-bottom-color: var(--dashboard-mobile-current-color, var(--dashboard-mobile-color));
+}
+:is(.Q_layout_widebar, .Q_layout_mobile)[data-dashboard-position="top"] #dashboard .Q_tabs_compact .Q_tabs_tab.Q_current {
+	border-bottom: solid 2px transparent;
+}
+:is(.Q_layout_widebar, .Q_layout_mobile)[data-dashboard-position="bottom"] #dashboard .Q_tabs_tab.Q_current {
+	border-top-color: var(--dashboard-current-color, var(--dashboard-mobile-color));
+}
+:is(.Q_layout_widebar, .Q_layout_mobile)[data-dashboard-position="bottom"] #dashboard .Q_tabs_tab.Q_current {
+	border-top-color: var(--dashboard-mobile-current-color, var(--dashboard-mobile-color));
+}
+:is(.Q_layout_widebar, .Q_layout_mobile)[data-dashboard-position="bottom"] #dashboard .Q_tabs_compact .Q_tabs_tab.Q_current {
 	border-top: solid 2px transparent;
 	text-align: center;
 }
@@ -710,10 +710,9 @@ html[data-dashboard-style=contextual] .Q_contextual .Q_listing li * {
 #dashboard:not([data-style="icons"]) .Q_tabs_tab.Q_tabs_overflow.Q_tabs_alreadyVisible .Q_tabs_overflowGlyph {
 	margin: 0 10px;
 }
-#notices_slot { position: fixed; left: 0; top: 0; width: 100%; text-align: center; margin: auto; padding: 0; z-index: 5000; }
+#notices_slot { position: fixed; left: 0; top: 0; text-align: center; margin: auto; padding: 0; }
 #notices { margin: auto; }
 #notices_slot div.container { overflow: hidden; overflow-y: auto; }
-#notices_slot ul { list-style-type: none; padding: 0; margin: auto; width: 700px; max-width: 100%; border: solid 1px #555; border-top: solid 1px #aaa; box-shadow: 0 0 5px #222; -moz-box-shadow: 0 0 5px #222; -webkit-box-shadow: 0 0 5px #222; cursor: pointer; }
 #notices_slot li { list-style-type: none; padding: 0; margin: 0; text-align: center; background: #ffd4aa; border: 0; border-bottom: solid 1px #aaa; line-height: 30px; min-height: 30px; color: var(--notices-color); }
 #notices_slot ul.Q_errors * { background-color: #ebb; color: #500; }
 #notices_slot ul.Q_errors li { text-align: left; padding: 0 10px 0 10px; }
