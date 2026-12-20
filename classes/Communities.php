@@ -556,9 +556,8 @@ abstract class Communities
 
 		$relationTypes = Q_Config::expect("Communities", "conversations", "relationTypes");
 
-		// select public chats ordered by last message inserted time (last messages first)
-		return Streams::related(
-			$communityId, $communityId, "Streams/chats/$experienceId", true, array(
+		$relations = Streams::related(
+			null, $communityId, "Streams/chats/$experienceId", true, array(
 				'relationsOnly' => true,
 				'limit' => $limit,
 				'offset' => $offset,
@@ -566,6 +565,37 @@ abstract class Communities
 				'skipAccess' => true
 			)
 		);
+		if (!$relations) {
+			return $relations;
+		}
+
+		$publishersAndNames = array();
+		foreach ($relations as $r) {
+			$publishersAndNames[$r->fromPublisherId][] = $r->fromStreamName;
+		}
+		// readLevel is what fetchPublicStreams tests; type is required for
+		// Streams_Stream to construct a row at all. Asking for less than this
+		// throws "does not have type field set".
+		$public = Streams::fetchPublicStreams(
+			$publishersAndNames, 'publisherId,name,type,readLevel'
+		);
+
+		// Mark each relation rather than silently dropping it, matching what
+		// Communities::services already does — the caller can then render the
+		// public ones and decide separately whether to fetch the rest and test
+		// their readLevel for this particular viewer.
+		//
+		// This method is documented as returning PUBLIC chats, so it also
+		// drops the private ones. Callers that want both should ask for the
+		// relations themselves and use the flag.
+		foreach ($relations as $k => $r) {
+			$isPublic = !empty($public[$r->fromPublisherId][$r->fromStreamName]);
+			$r->set('Streams/public', $isPublic);
+			if (!$isPublic) {
+				unset($relations[$k]);
+			}
+		}
+		return array_values($relations);
 	}
 	/**
 	 * Get all the chat conversations the user is participating in,
