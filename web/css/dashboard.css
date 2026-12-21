@@ -145,6 +145,13 @@ html.Q_notMobile.Q_layout_sidebar #dashboard a { display: inline-block; padding-
 	width: 28px;
 	height: 28px;
 }
+/* Separate the tab glyph (the ::before icon) from its label, both mobile and
+   desktop. On mobile/contextual the ::before had ~zero box width so its 30px
+   background overlapped the label; give it a real width and a right margin. */
+.Q_mobile #dashboard .Q_tabs_tab::before {
+	width: 30px; height: 30px; flex-shrink: 0; margin-right: 9px;
+}
+.Q_notMobile.Q_layout_widebar #dashboard .Q_tabs_tab::before { margin-right: 9px; }
 .Q_mobile #dashboard .Q_tabs_tab::before,
 .Q_mobile #dashboard .Q_tabs_tab * {
 	color: var(--dashboard-mobile-color);

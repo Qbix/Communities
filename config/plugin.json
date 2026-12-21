@@ -37,7 +37,7 @@
 			"community/:communityId": { "module": "Communities", "action": "community" }
 		},
 		"routes": {
-		    ":communityId/:tab": { "module": "Communities", "action": "community" },
+		    ":communityId/:tab": { "module": "Communities", "action": "community", "": "Communities/communityExists" },
 			"Communities/:action": {"module": "Communities"},
 			"community/:communityId": { "module": "Communities", "action": "community" },
 		    ":communityId": { "module": "Communities", "action": "community", "": "Communities/communityExists"},
