@@ -677,6 +677,11 @@ input[name=query].Communities_eventChooser_input:focus::placeholder {
 }
 
 .Communities_buttons {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 10px;
 	text-align: center;
 	margin: 0 0 16px 0;
 	width: 100%;
@@ -722,7 +727,7 @@ html.Communities.Q_notTouchscreen .Q_controls_trigger:hover {
 }
 
 
-html.Communities .Q_clickable_container.Q_pressed .Q_controls_trigger {
+html.Communities .Q_controls_trigger.Q_clickable[data-clickable="pressed"] {
 	background: #ccc;
 	background: rgba(200, 200, 200, 0.8);
 	border-radius: 5px;
