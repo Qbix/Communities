@@ -1421,12 +1421,6 @@ Q.onInit.set(function () {
 }, 'Communities');
 
 var clo = {
-	press: {
-		size: 1.1
-	},
-	release: {
-		size: 1.5
-	},
 	onPress: {
 		Communities: function (event, triggers) {
 			this.parents().nextAll('.Communities_badge')
