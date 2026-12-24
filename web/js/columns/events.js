@@ -101,11 +101,15 @@ Q.exports(function (options, index, column, data) {
 	Q.Text.get('Communities/content', function (err, text) {
 		var _filterEvents = function () {
 			var filter = $(this).val();
-			var allEvents = $(".Communities_events_column .Communities_events .Calendars_event_preview_tool");
+			var $column = $(".Communities_events_column");
+			var allEvents = $(".Communities_events .Calendars_event_preview_tool", $column);
+			var matched = 0;
 			Q.each(allEvents, function () {
 				var $this = $(this);
+				var matches = Q.Communities.matchesQuery($this.text(), filter);
+				matched += matches ? 1 : 0;
 
-				if (!filter || normalizeAscii($(".Calendars_event_titleContent", this).text()).indexOf(normalizeAscii(filter)) >= 0) {
+				if (matches) {
 					if (Q.info.isMobile) {
 						$this.attr('data-match', true);
 					} else {
@@ -119,6 +123,7 @@ Q.exports(function (options, index, column, data) {
 					}
 				}
 			});
+			$column.attr('data-noMatches', filter && allEvents.length && !matched ? 1 : 0);
 		};
 
 		var _newEvent = function () {

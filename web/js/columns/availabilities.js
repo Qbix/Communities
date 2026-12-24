@@ -42,6 +42,35 @@ Q.exports(function (options, index, column, data) {
 		}, this);
 	});
 
+	// An address with ?availability=<publisherId>/<stream name> opens the reservation of that availability, whether or not
+	// its card is in the first page of the list. The provider pages and the directory of the Calendars plugin link here.
+	(function () {
+		var wanted = null;
+		try {
+			wanted = new URLSearchParams(window.location.search).get('availability');
+		} catch (e) {}
+		var slash = wanted ? wanted.indexOf('/') : -1;
+		if (slash < 1 || column.getAttribute('data-availability-opened')) {
+			return;
+		}
+		column.setAttribute('data-availability-opened', 'true');
+		Streams.get(wanted.substr(0, slash), wanted.substr(slash + 1), function (err) {
+			if (Q.firstErrorMessage(err) || this.fields.type !== 'Calendars/availability') {
+				return;
+			}
+			var stream = this;
+			Q.invoke({
+				url: Q.url('newService' + (communityId ? '/' + communityId : '')),
+				name: 'newService',
+				trigger: $servicesBox[0],
+				onActivate: function (column) {
+					var serviceBrowser = Q.Tool.from($(".Calendars_service_browser_tool", column)[0]);
+					serviceBrowser.selectAvailability({stream: stream});
+				}
+			});
+		});
+	})();
+
 	// listen for unrelatedFrom message of main category to remove preview tool
 	Streams.get(Users.currentCommunityId, "Calendars/availabilities/main", function (err) {
 		var msg = Q.firstErrorMessage(err);
@@ -73,7 +102,9 @@ Q.exports(function (options, index, column, data) {
 	$content.tool('Q/infinitescroll', {
 		onInvoke: function () {
 			var infiniteTool = this;
-			var offset = $(">.Calendars_availability_preview_tool:visible", $servicesBox).length;
+			// every card that has been loaded, including the ones a search or a filter has hidden. Counting only the
+			// visible ones made the next page start too early, and the same services were added a second time.
+			var offset = $(">.Calendars_availability_preview_tool", $servicesBox).length;
 
 			// skip duplicated (same offsets) requests
 			if (!isNaN(this.state.offset) && this.state.offset >= offset) {
@@ -113,11 +144,15 @@ Q.exports(function (options, index, column, data) {
 	Q.Text.get('Communities/content', function (err, text) {
 		var _filterServices = function () {
 			var filter = $(this).val();
-			var allServices = $(".Communities_availabilities_column .Communities_services .Calendars_availability_preview_tool");
+			var $column = $(".Communities_availabilities_column");
+			var allServices = $(".Communities_availabilities .Calendars_availability_preview_tool", $column);
+			var matched = 0;
 			Q.each(allServices, function () {
 				var $this = $(this);
+				var matches = Communities.matchesQuery($this.text(), filter);
+				matched += matches ? 1 : 0;
 
-				if (!filter || $(".Calendars_service_titleContent", this).text().toUpperCase().indexOf(filter.toUpperCase()) >= 0) {
+				if (matches) {
 					if (Q.info.isMobile) {
 						$this.attr('data-match', true);
 					} else {
@@ -131,6 +166,7 @@ Q.exports(function (options, index, column, data) {
 					}
 				}
 			});
+			$column.attr('data-noMatches', filter && allServices.length && !matched ? 1 : 0);
 		};
 
 		Q.Template.set("Communities_filter_location_loc",

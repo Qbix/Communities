@@ -8,6 +8,9 @@
         </div>
 	<?php endif; ?>
 
+    <div class="Communities_no_matches">
+        <?php echo Q::ifset($text, 'services', 'NoMatches', 'No services match your search.') ?>
+    </div>
     <div class="Communities_no_items">
         <?=$services['NoneYet']?>
     </div>

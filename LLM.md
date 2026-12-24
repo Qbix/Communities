@@ -97,6 +97,11 @@ $relations = Communities::services(array(
     'limit'        => 50
 ), $streams);
 
+// The time window is passed to Streams::related() as min/max (it no longer reads a weight range)
+
+// Client-side column filters: true when the text contains every word of the query, ignoring case and accents
+Q.Communities.matchesQuery(cardText, query);
+
 // Default event time window
 list($fromTime, $toTime) = Communities::defaultEventTimes();
 
@@ -237,6 +242,7 @@ Communities::addCommunityLabels($communityId);
 |-------|-------|
 | Creating community users with `Users_User` directly | Use `Communities::create()` — handles prepareCommunity, labels, quotas, permissions |
 | Switching communities by setting session directly | Use `Communities::setCommunity()` — handles cookie, calendar join, location, subscriptions |
+| Adding another confirm to cancelling from the event column | It already asks twice when the event has a cancellation fee: the column's "Are you sure?" and then the Calendars event tool's confirm that names the fee |
 | Querying events from Calendars directly | Use `Communities::events()` — handles interest/location filtering, publisher inclusion, dedup |
 | Building dashboard tabs manually | Use `Communities::dashboardMenu()` — handles admin filtering, URL resolution, active state |
 | Hardcoding social network URLs | Use `Communities.profile.social` config — platform → URL prefix mapping |
