@@ -10,6 +10,12 @@ Q.exports(function (options, index, column, data) {
 	var userId = $communitiesProfileContent.attr('data-userId');
 	var loggedInUserId = Users.loggedInUserId();
 
+	// see "-nobg" in profile.css: the more the column is scrolled, the less it covers the title
+	$columnSlot.on('scroll.Communities_popout', function () {
+		var clip = Math.max(0, Math.min(40, this.scrollTop));
+		this.style.setProperty('--Communities-popout-clip', clip + 'px');
+	});
+
 	// split profile content to 2 columns if width > 700
 	var columnWidth = $(column).width();
 	if (columnWidth > 700) {

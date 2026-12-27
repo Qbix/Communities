@@ -126,7 +126,7 @@
 }
 
 .Streams_interests_tool.Streams_interests_anotherUser .Streams_interest_title.Streams_interests_anotherUser {
-	color: black;
+	color: inherit; /* readable on light and dark */
 }
 
 .Communities_profile_section.Communities_profile_loggedInUser {
