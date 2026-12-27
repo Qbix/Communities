@@ -144,8 +144,7 @@ Q.exports(function (options, index, column, data) {
 	Q.Text.get('Communities/content', function (err, text) {
 		var _filterServices = function () {
 			var filter = $(this).val();
-			var $column = $(".Communities_availabilities_column");
-			var allServices = $(".Communities_availabilities .Calendars_availability_preview_tool", $column);
+			var allServices = $(".Communities_availabilities .Calendars_availability_preview_tool", $servicesColumn);
 			var matched = 0;
 			Q.each(allServices, function () {
 				var $this = $(this);
@@ -166,7 +165,7 @@ Q.exports(function (options, index, column, data) {
 					}
 				}
 			});
-			$column.attr('data-noMatches', filter && allServices.length && !matched ? 1 : 0);
+			$servicesColumn.attr('data-noMatches', filter && allServices.length && !matched ? 1 : 0);
 		};
 
 		Q.Template.set("Communities_filter_location_loc",

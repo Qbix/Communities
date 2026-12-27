@@ -101,8 +101,9 @@ Q.exports(function (options, index, column, data) {
 	Q.Text.get('Communities/content', function (err, text) {
 		var _filterEvents = function () {
 			var filter = $(this).val();
-			var $column = $(".Communities_events_column");
-			var allEvents = $(".Communities_events .Calendars_event_preview_tool", $column);
+			// $eventsColumn, not a new document query: switching tabs takes the column off
+			// the page before the search box is cleared, and it must still be reset
+			var allEvents = $(".Communities_events .Calendars_event_preview_tool", $eventsColumn);
 			var matched = 0;
 			Q.each(allEvents, function () {
 				var $this = $(this);
@@ -123,7 +124,7 @@ Q.exports(function (options, index, column, data) {
 					}
 				}
 			});
-			$column.attr('data-noMatches', filter && allEvents.length && !matched ? 1 : 0);
+			$eventsColumn.attr('data-noMatches', filter && allEvents.length && !matched ? 1 : 0);
 		};
 
 		var _newEvent = function () {
