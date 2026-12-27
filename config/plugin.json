@@ -410,6 +410,7 @@
 			"messages": 50
 		},
 		"profile": {
+			"background": {"angle": 90, "saturation": 85, "lightness": 60},
 			"ordering": ["roles", "personal", "greeting", "social", "links", "jobs", "education", "language"],
 			"social": {
 				"facebook": "facebook.com/",

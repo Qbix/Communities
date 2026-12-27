@@ -3,12 +3,66 @@
 	
 var Users = Q.Users;
 
+/**
+ * The CSS background to fade out behind someone's picture, or null for none.
+ *
+ * Config "Communities": {"profile": {"background": ...}} is null for no background, or has:
+ *   "angle" in degrees, "saturation" and "lightness" in percent,
+ *   "shifts", degrees added to the person's own hue for each color stop, by default [0, 50, 110],
+ *   "colors", CSS colors to use for everyone instead.
+ *
+ * An app can also set, inside Q.onInit, a function
+ *   Q.Communities.profile.getBackground = function (userId, params) {}
+ * returning a CSS background, or null for none, or params to use instead of the configured ones.
+ * @method _background
+ * @private
+ * @param {String} userId
+ * @return {String|null}
+ */
+function _background(userId) {
+	var profile = Q.Communities.profile || {};
+	var params = profile.background;
+	if (profile.getBackground) {
+		var result = profile.getBackground(userId, Q.extend({}, params));
+		if (result === null || typeof result === 'string') {
+			return result;
+		}
+		if (result) {
+			params = Q.extend({}, params, result);
+		}
+	}
+	if (!params) {
+		return null;
+	}
+	params = Q.extend({angle: 90, saturation: 85, lightness: 60}, params);
+	var colors = params.colors;
+	if (!colors || !colors.length) {
+		var hue = userId.hashCode() % 360;
+		colors = (params.shifts || [0, 50, 110]).map(function (shift) {
+			var h = ((hue + shift) % 360 + 360) % 360;
+			return 'hsl(' + h + ', ' + params.saturation + '%, '
+				+ params.lightness + '%)';
+		});
+	}
+	if (colors.length < 2) {
+		colors = [colors[0], colors[0]]; // a gradient needs two stops
+	}
+	return 'linear-gradient(' + params.angle + 'deg, ' + colors.join(', ') + ')';
+}
+
 Q.exports(function (options, index, column, data) {
 	Q.addStylesheet('{{Communities}}/css/columns/profile.css', { slotName: 'Communities' });
 	var $communitiesProfileContent = $('.Communities_profile_content', column);
 	var $columnSlot = $('.Q_column_slot', column);
 	var userId = $communitiesProfileContent.attr('data-userId');
 	var loggedInUserId = Users.loggedInUserId();
+
+	// the colors behind this person's picture, see _background below
+	var background = userId && _background(userId);
+	if (background) {
+		$('.Communities_column_profile_main_avatar', column)
+			.css('--Communities-profile-fade', background);
+	}
 
 	// see "-nobg" in profile.css: the more the column is scrolled, the less it covers the title
 	$columnSlot.on('scroll.Communities_popout', function () {
