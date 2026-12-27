@@ -210,6 +210,12 @@
 	color: inherit; /* readable on light and dark */
 	margin-right: 5px;
 }
+/* mutual interests: pale red with dark text, whatever the theme */
+.Streams_interests_tool.Streams_interests_anotherUser .Streams_interest_title.Streams_interests_anotherUser.Q_selected {
+	background: var(--interests-bg-selected);
+	color: var(--interests-text-selected-color);
+	border-color: var(--interests-bg-selected);
+}
 
 .Communities_profile_section.Communities_profile_loggedInUser {
 	text-align: center;
