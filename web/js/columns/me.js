@@ -490,23 +490,38 @@ Q.exports(function (options, index, columnElement, data) {
 		Q.alert(Q.text.Users.clipboard.Copied);
 	});
 
-	if (!Q.info.isMobile) {
-		function _resizeTabs() {
-			var $tabs = $(".Communities_tabs");
-			if ($tabs.width() < 800 && $tabs.children().length > 3) {
-				$('.Communities_tab', $tabs).each(function () {
-					var c = this.computedStyle('content', '::before');
-					if (!c || c == 'none') {
-						return;
-					}
-					$(this).css('font-size', 0);
-					$(this).attr('data-touchlabel', $(this).text().trim());
-				})
+	// Show titles while they fit, then only icons, and if even the icons
+	// don't fit, the row scrolls sideways (see me.css)
+	var tabs = $(".Communities_tabs", columnElement)[0];
+	if (tabs) {
+		var _fitTabs = function () {
+			if (!tabs.clientWidth) {
+				return; // hidden, it will be fitted when it is shown
 			}
+			var $all = $(tabs).children('.Communities_tab');
+			if (!Q.info.isMobile) {
+				$all.removeClass('Communities_tab_collapsed').removeAttr('data-touchlabel');
+				if (tabs.scrollWidth > tabs.clientWidth + 1) {
+					$all.each(function () {
+						var c = this.computedStyle('content', '::before');
+						if (!c || c === 'none' || c === 'normal') {
+							return; // no icon, so keep the title
+						}
+						$(this).addClass('Communities_tab_collapsed')
+						.attr('data-touchlabel', $(this).text().trim());
+					});
+				}
+			}
+			var current = $all.filter('.Q_current')[0];
+			if (current && tabs.scrollWidth > tabs.clientWidth) {
+				tabs.scrollLeft = current.offsetLeft - (tabs.clientWidth - current.offsetWidth) / 2;
+			}
+		};
+		_fitTabs();
+		if (window.ResizeObserver) {
+			new ResizeObserver(Q.debounce(_fitTabs, 50)).observe(tabs);
 		}
-	
-		_resizeTabs();
-		Q.Tool.byId('Q_columns-Communities').state.onActivate.set(_resizeTabs, true);
+		document.fonts && document.fonts.ready.then(_fitTabs);
 	}
 });
 

@@ -44,6 +44,30 @@
 .Communities_me_column .Communities_tabs {
 	margin-top: 25px;
 	font-size: 0;
+	/* auto margins on the end tabs center them when they fit, and unlike
+	   justify-content never push the first ones out of reach when they don't */
+	justify-content: flex-start;
+	overflow-x: auto;
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+}
+.Communities_me_column .Communities_tabs::-webkit-scrollbar {
+	display: none;
+}
+.Communities_me_column .Communities_tabs > .Communities_tab {
+	flex-shrink: 0;
+}
+.Communities_me_column .Communities_tabs > .Communities_tab:first-child {
+	margin-left: auto;
+}
+.Communities_me_column .Communities_tabs > .Communities_tab:last-child {
+	margin-right: auto;
+}
+.Communities_me_column .Communities_tabs > .Communities_tab.Communities_tab_collapsed {
+	font-size: 0;
+	padding: 6px 8px;
 }
 .Communities_me_column_tabContent {
 	margin-top: -1px;

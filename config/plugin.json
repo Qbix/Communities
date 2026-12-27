@@ -21,6 +21,7 @@
 			"Q/responseExtras": ["Communities/before/Q_responseExtras"],
 			"Q/sessionExtras": ["Communities/before/Q_sessionExtras"],
 			"Streams/inviteDialog": ["Communities/before/Streams_inviteDialog"],
+			"Communities/community/create": ["Communities/before/Communities_community_create"],
 			"Users/Contact/addContact": ["Communities/before/Users_Contact_addContact"],
 			"Users/Contact/removeContact": ["Communities/before/Users_Contact_removeContact"]
 		},

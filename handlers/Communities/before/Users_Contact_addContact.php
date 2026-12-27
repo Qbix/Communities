@@ -13,10 +13,18 @@ function Communities_before_Users_Contact_addContact($params, &$result)
 	}
 
 	$result = false;
+	if ($asUserId === false) {
+		$result = true; // the server itself, not on anyone's behalf
+		return;
+	}
 	$asUserId = $asUserId ?: Users::loggedInUser(true)->id;
 
-	if (!Users::isCommunityId($userId) || $asUserId === false) {
-		$result = true;
+	// isCommunityId() is false for a community named after a plugin, so the
+	// main community is asked for by name as well.
+	if (!Users::isCommunityId($userId) && $userId !== Users::communityId()) {
+		// A person's own address book is theirs to change. Anyone else's is
+		// left to Users::canManageContacts(), which runs when $result is false.
+		$result = ($asUserId === $userId);
 		return;
 	}
 

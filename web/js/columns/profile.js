@@ -293,45 +293,43 @@ Q.exports(function (options, index, column, data) {
 				var $trigger = $('.Communities_profile_chat', column);
 				$trigger.addClass('Q_working');
 
-				Q.Assets.pay({
-					amount: credits,
-					currency: "credits",
-					userId: userId,
-					reason: "CreatePrivateChat",
-					onSuccess: function () {
-						Q.req('Communities/chat', ['stream'], function (err, data) {
-							var fem = Q.firstErrorMessage(err, data);
-							if (fem) {
-								return Q.alert(fem);
-							}
-							var $chat = $('<div />').tool('Streams/chat', {
-								publisherId: data.slots.stream.publisherId,
-								streamName: 'Streams/chat/' + loggedInUserId
+				// The server charges for the private chat when it creates it
+				// (Communities/chat reads the price from
+				// Assets/credits/spend/chat/private). The client no longer pays
+				// separately -- that would double-charge. If the user is short,
+				// the server returns Assets_Exception_NotEnoughCredits and we
+				// offer to buy credits, then retry.
+				Q.req('Communities/chat', ['stream'], function (err, data) {
+					$trigger.removeClass('Q_working');
+					var fem = Q.firstErrorMessage(err, data);
+					if (fem) {
+						var e = data && data.errors && data.errors[0];
+						if (e && e.classname === 'Assets_Exception_NotEnoughCredits') {
+							return Q.Assets.Credits.buy({
+								title: Q.text.Assets.credits.NeedMoreCredits,
+								onSuccess: function () {
+									_send(proceed);
+								}
 							});
-							$(".Communities_profile_chat_container", column).empty()
-							.append($chat).activate(function (container) {
-								this.state.onRefresh.set(function () {
-									chatTool = this;
-									this.$input.focus();
-								}, "Communities_columns_profile");
-							});
-							_chatIconBadge();
-						}, {
-							method: 'post',
-							fields: {
-								publisherId: userId
-							}
-						});
-						$trigger.removeClass('Q_working');
-					},
-					onFailure: function () {
-						$trigger.removeClass('Q_working');
-						Q.Assets.Credits.buy({
-							title: Q.text.Assets.credits.NeedMoreCredits,
-							onSuccess: function () {
-								_send(proceed);
-							}
-						})
+						}
+						return Q.alert(fem);
+					}
+					var $chat = $('<div />').tool('Streams/chat', {
+						publisherId: data.slots.stream.publisherId,
+						streamName: 'Streams/chat/' + loggedInUserId
+					});
+					$(".Communities_profile_chat_container", column).empty()
+					.append($chat).activate(function (container) {
+						this.state.onRefresh.set(function () {
+							chatTool = this;
+							this.$input.focus();
+						}, "Communities_columns_profile");
+					});
+					_chatIconBadge();
+				}, {
+					method: 'post',
+					fields: {
+						publisherId: userId
 					}
 				});
 			}
