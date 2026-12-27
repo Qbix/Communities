@@ -76,6 +76,18 @@ Q.Tool.define("Communities/columnFBStyle", function Communities_columnFBStyle_to
 		if (!($filter instanceof $)) {
 			return;
 		}
+		// While the chooser is closed the input is off screen. Keep it disabled, so
+		// nothing can focus it, and make it a search field, so browsers don't take
+		// it for a login and offer to fill in a password.
+		$filter.attr({
+			type: 'search',
+			autocomplete: 'off',
+			autocorrect: 'off',
+			autocapitalize: 'off',
+			spellcheck: 'false'
+		}).prop('disabled', true);
+		var closing = null;
+
 		var $chooser = $("<div class='Communities_chooser' />");
 		$chooser.append($filter).insertAfter($iconsContainer);
 		$filter.off('blur.columnFBStyle').on('blur.columnFBStyle', _closeChooser)
@@ -89,6 +101,9 @@ Q.Tool.define("Communities/columnFBStyle", function Communities_columnFBStyle_to
 		$chooserTrigger.on('click', function () {
 			$titleSlot.add($iconsContainer).css('top', -1 * $titleSlot.outerHeight(true));
 			$chooser.css('top', 0);
+			clearTimeout(closing);
+			// enable and focus in the same tap, or iOS won't show the keyboard
+			$filter.prop('disabled', false);
 			$filter[0].focus(); //plugin('Q/clickfocus')
 		});
 
@@ -116,8 +131,10 @@ Q.Tool.define("Communities/columnFBStyle", function Communities_columnFBStyle_to
 				tool.lastTitleSlotHeight = h;
 			}
 			// allow clicks a chance to be processed
-			setTimeout(function () {
+			clearTimeout(closing);
+			closing = setTimeout(function () {
 				$chooser.find('input').val('').trigger('input');
+				$filter.prop('disabled', true);
 				$titleSlot.add($iconsContainer).css('top', '0');
 				$chooser.css('top', (h || tool.lastTitleSlotHeight) + 10);
 			}, 300);
