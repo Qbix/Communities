@@ -12,7 +12,7 @@ Q.exports(function (options, index, column, data) {
 
 	// see "-nobg" in profile.css: the more the column is scrolled, the less it covers the title
 	$columnSlot.on('scroll.Communities_popout', function () {
-		var clip = Math.max(0, Math.min(40, this.scrollTop));
+		var clip = Math.max(0, Math.min(20, this.scrollTop));
 		this.style.setProperty('--Communities-popout-clip', clip + 'px');
 	});
 

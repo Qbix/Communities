@@ -144,8 +144,9 @@
 .Q_before.streamName_streams_user_gender { display: block; }
 
 .Communities_profile_section {
-	background: white;
-	color: black;
+	/* take the column's colors, so this is readable on light and dark */
+	background: transparent;
+	color: inherit;
 	text-align: center;
 	overflow-y: auto;
 	overflow-x: hidden;
@@ -525,16 +526,23 @@
 }
 /* a cutout picture (in a "-nobg" folder) rises over the bottom of the column title */
 .Q_columns_column .Q_column_slot:has(.Communities_column_profile_main_avatar img[src*="-nobg/"]) {
-	margin-top: -40px;
-	padding-bottom: 40px;
+	margin-top: -20px;
+	padding-bottom: 20px;
 	box-sizing: content-box !important; /* so the slot is as much taller as it is higher */
 	/* clips what scrolls under the title, and leaves the corner with the close button free */
 	clip-path: polygon(
 		0 var(--Communities-popout-clip, 0px),
 		calc(100% - 60px) var(--Communities-popout-clip, 0px),
-		calc(100% - 60px) 40px,
-		100% 40px,
+		calc(100% - 60px) 20px,
+		100% 20px,
 		100% 100%,
 		0 100%
 	);
+}
+/* no rectangle around a cutout: only a soft shadow that follows its shape */
+.Communities_column_profile_main_avatar img.Users_avatar_icon[src*="-nobg/"],
+.Communities_myProfile .Communities_column_profile_main_avatar img.Users_avatar_icon[src*="-nobg/"] {
+	box-shadow: none;
+	background: transparent;
+	filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.6));
 }
