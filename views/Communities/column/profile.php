@@ -44,7 +44,16 @@
             <div class="Communities_profile_roles" data-touchlabel="<?=$profile["ManageRoles"]?>"><?=$profile["Roles"]?></div>
         <?php } ?>
     </div>
-	<?php if (!empty($links) || !empty($xids) || $canSeeRoles) { ?>
+	<?php
+	// xids also holds the ids people sign in with ("facebook_<appId>"), which are not profile links
+	$socialLinks = array();
+	foreach ($xids as $key => $val) {
+		$parts = explode('/', $key);
+		if ($val and Q_Config::get('Communities', 'profile', 'social', $parts[0], null)) {
+			$socialLinks[$parts[0]] = $val;
+		}
+	}
+	if (!empty($links) || !empty($socialLinks) || $canSeeRoles) { ?>
         <div class="Communities_profile_links_socials">
 			<?php if ($canSeeRoles || !empty($can["grant"])) {
 				echo Q::tool("Communities/roles", array(
@@ -57,8 +66,8 @@
 			}
 			?>
             <div class="Communities_profile" data-val="social"><?php
-				foreach ($xids as $key => $val) {
-					echo '<i class="Communities_social_icon" data-type="'.$key.'" data-connected="'.$val.'">'.$key.'</i>';
+				foreach ($socialLinks as $type => $val) {
+					echo '<i class="Communities_social_icon" data-type="'.$type.'" data-connected="'.Q_Html::text($val).'">'.$type.'</i>';
 				}
 				?></div>
             <div class="Communities_profile" data-val="links"><?php
