@@ -564,8 +564,8 @@
 	z-index: -1;
 	pointer-events: none;
 	background: var(--Communities-profile-fade, none);
-	-webkit-mask-image: linear-gradient(to bottom, #000, transparent);
-	mask-image: linear-gradient(to bottom, #000, transparent);
+	-webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 65%); /* subtle, gone by two thirds down */
+	mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 65%); /* subtle, gone by two thirds down */
 }
 /* a cutout starts 20px higher, so its head rises above the color into the title */
 .Communities_column_profile_main_avatar:has(img[src*="-nobg/"])::before {
