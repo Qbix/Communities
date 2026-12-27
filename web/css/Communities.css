@@ -1720,6 +1720,10 @@ html .Communities_column_community .Communities_tabs[data-style="icons"] .Commun
 	}
 }
 
+/* the onboarding dialog, before it has a step to show */
+.Communities_onboarding_pending { visibility: hidden !important; }
+.Communities_onboarding_pending * { visibility: hidden !important; }
+
 @media (prefers-color-scheme: dark) {
 	:root {
 		--html-color: white;

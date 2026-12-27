@@ -84,6 +84,7 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
             });
         });
 
+        _revealWhenRendered(tool);
         tool.refresh();
 
     },
@@ -228,8 +229,9 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
 
                     var iconSize = state.name.defaultIconSize;
                     Q.Streams.get(state.communityId, 'Streams/user/icon', function (err) {
-                        if (!err) {
-                            iconSize = Q.largestSize(this.getAttribute('sizes'), false, {
+                        var sizes = !err && this.getAttribute('sizes');
+                        if (sizes) {
+                            iconSize = Q.largestSize(sizes, false, {
                                 minimumDimensions: '400x400'
                             });
                         }
@@ -1093,6 +1095,24 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
             }
         }
     });
+
+// Steps which are already completed call next() without rendering anything,
+// so keep the dialog hidden until the latest step has something in it.
+// If every step is skipped, the dialog closes without ever being seen.
+function _revealWhenRendered(tool) {
+    var $pending = $(tool.element).closest('.Communities_onboarding_pending');
+    if (!$pending.length) {
+        return;
+    }
+    var observer = new MutationObserver(function () {
+        var $step = $(tool.element).children('.Communities_onboarding_step').last();
+        if ($step.children().length) {
+            $pending.removeClass('Communities_onboarding_pending');
+            observer.disconnect();
+        }
+    });
+    observer.observe(tool.element, {childList: true, subtree: true});
+}
 
 function _handleUserList(tool, $element) {
     var $ult = $element.find('.Users_list_tool').show();

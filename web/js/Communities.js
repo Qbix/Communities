@@ -863,7 +863,8 @@ var Communities = Q.Communities = Q.plugins.Communities = {
 		Q.Text.get("Communities/content", function (err, text) {
 			Q.Dialogs.push({
 				title: text.onboarding.Title,
-				className: "Communities_onboarding_overlay",
+				// hidden until the tool has a step to show, see Communities/onboarding
+				className: "Communities_onboarding_overlay Communities_onboarding_pending",
 				content: $("<div>").tool("Communities/onboarding", Q.extend({
 					communityId: Q.Users.currentCommunityId
 				}, toolOptions)),
