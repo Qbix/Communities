@@ -1738,5 +1738,8 @@ html .Communities_column_community .Communities_tabs[data-style="icons"] .Commun
 		--tabs-current-bg-color: #555;
 		--tabs-current-color: white;
 		--tabs-bg-color: #444;
+		--communities-button-plus-color: white;
+		--communities-button-bg-color: #555;
+		--communities-button-color: white;
 	}
 }
