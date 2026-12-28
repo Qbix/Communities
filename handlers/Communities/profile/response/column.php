@@ -198,33 +198,10 @@ function Communities_profile_response_column ($params = array()) {
 	));
 
 	// set metas
-	// WhatsApp and others show a large preview for pictures 300px or wider,
-	// so link previews of a profile get a smaller copy of the icon
-	$imageSize = $avatarIconSize;
-	$previewSize = (int)Q_Config::get('Communities', 'profile', 'previewImageSize', 200);
-	$relative = strstr($user->icon, 'Q/uploads/');
-	if ($previewSize && $relative) {
-		$dir = APP_WEB_DIR . DS . str_replace('/', DS, $relative);
-		$small = $dir . DS . "$previewSize.png";
-		$source = $dir . DS . "$avatarIconSize.png";
-		if (!file_exists($small) && file_exists($source)
-		&& ($original = @imagecreatefrompng($source))) {
-			$resized = imagecreatetruecolor($previewSize, $previewSize);
-			imagealphablending($resized, false); // keep the background transparent
-			imagesavealpha($resized, true);
-			imagecopyresampled($resized, $original, 0, 0, 0, 0,
-				$previewSize, $previewSize, imagesx($original), imagesy($original));
-			// written under another name first, so a half-written file is never served
-			$tmp = $small . '.' . getmypid() . '.tmp';
-			if (@imagepng($resized, $tmp)) {
-				@rename($tmp, $small);
-			}
-		}
-		if (file_exists($small)) {
-			$imageSize = $previewSize;
-		}
-	}
-	$image = Q_Uri::interpolateUrl($user->icon."/$imageSize.png");
+	// link previews get the icon on the person's gradient, under 300px so that
+	// WhatsApp and others keep it small. v changes with the icon, for their caches
+	$image = Q_Uri::interpolateUrl("{{baseUrl}}/action.php/Communities/shareImage"
+		. "?userId=" . urlencode($user->id) . "&v=" . substr(md5($user->icon), 0, 8));
 	$url = Q_Uri::interpolateUrl("{{baseUrl}}/profile/$user->id");
 	$description = $greeting;
 	Q_Response::setCommonMetas(compact(
