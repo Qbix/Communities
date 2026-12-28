@@ -77,6 +77,7 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
                     clickable: true
                 });
                 Q.Dialogs.push({
+                    emoji: '👋',
                     className: 'Communities_pile_dialog',
                     title: state.html.pile.DialogTitle,
                     content: $content

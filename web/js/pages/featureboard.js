@@ -19,6 +19,7 @@ Q.page("Communities/featureboard", function () {
 
 		$("button[name=requestNewFeature]").on(Q.Pointer.fastclick, function () {
 			Q.Dialogs.push({
+				emoji: '💡',
 				title: text.featureboard.NewFeature,
 				template: {
 					name: 'Communities/featureboard/NewFeature'

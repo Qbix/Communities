@@ -27,6 +27,7 @@ Q.exports(function (options, index, column, data) {
 					return;
 				}
 				Q.Dialogs.push({
+					emoji: '🖼️',
 					title: "Full size",
 					className: "NFT_fullsize_icon_dialog",
 					content: "<img class='NFT_fullsize_icon' src='" + stream.iconUrl("x") + "'>",

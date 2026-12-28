@@ -115,6 +115,7 @@ Q.exports(function (options, index, column, data) {
 			}
 
 			Q.Dialogs.push({
+				emoji: '🎭',
 				title: text.community.AllRoles,
 				className: 'Communities_dialog_community',
 				template: {
@@ -159,6 +160,7 @@ Q.exports(function (options, index, column, data) {
 		$column.on(Q.Pointer.click, '.Communities_community_controls[data-tab=people] .Communities_filter_interests', true, function () {
 			var $filter = $(this);
 			Q.Dialogs.push({
+				emoji: '🏷️',
 				title: text.people.interests.Title,
 				className: 'Streams_dialog_interests',
 				content: Q.Tool.setUpElement('div', 'Streams/interests', {

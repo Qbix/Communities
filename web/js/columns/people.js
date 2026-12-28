@@ -66,6 +66,7 @@ Q.exports(function (options, index, column, data) {
 		var _filterByInterests = function () {
 			var $filter = $(this);
 			Q.Dialogs.push({
+				emoji: '🏷️',
 				title: text.people.interests.Title,
 				className: 'Streams_dialog_interests',
 				stylesheet: '{{Q}}/css/tools/expandable.css',
@@ -90,6 +91,7 @@ Q.exports(function (options, index, column, data) {
 			var isCommunityRoles = !Q.Users.loggedInUserId();
 			var key = isCommunityRoles ? 'roles' : 'labels';
 			Q.Dialogs.push({
+				emoji: '👥',
 				title: text.people[key].Title,
 				className: "Communities_dialog_labels",
 				content: Q.Tool.setUpElement("div", "Users/labels", {

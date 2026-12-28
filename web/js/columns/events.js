@@ -204,6 +204,7 @@ Q.exports(function (options, index, column, data) {
 				});
 
 				Q.Dialogs.push({
+					emoji: '📍',
 					title: text.events.SelectLocation,
 					className: "Communities_filter_location",
 					template: {
@@ -307,6 +308,7 @@ Q.exports(function (options, index, column, data) {
 
 		function _filterByInterests() {
 			Q.Dialogs.push({
+				emoji: '🏷️',
 				title: text.events.FilterbyInterest,
 				className: 'Streams_dialog_interests Streams_dialog_interests_preloading',
 				stylesheet: '{{Q}}/css/tools/expandable.css',
@@ -499,6 +501,7 @@ Q.exports(function (options, index, column, data) {
 				}
 			}
 			Q.Dialogs.push({
+				emoji: '📅',
 				title: text.events.FilterByDate,
 				className: 'Communities_dialog_dates',
 				content: $container[0]

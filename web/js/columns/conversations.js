@@ -133,6 +133,7 @@
 			};
 			var _filterByInterests = function () {
 				Q.Dialogs.push({
+					emoji: '🏷️',
 					title: text.events.FilterbyInterest,
 					className: 'Streams_dialog_interests',
 					stylesheet: '{{Q}}/css/tools/expandable.css',
@@ -153,6 +154,7 @@
 				var $filterElement = $(this);
 
 				Q.Dialogs.push({
+					emoji: '✍️',
 					title: text.conversations.FilterbyAuthors,
 					className: 'Communities_filter_publishers_dialog',
 					template: {

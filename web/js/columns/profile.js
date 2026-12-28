@@ -145,6 +145,7 @@ Q.exports(function (options, index, column, data) {
 			return Q.Users.login();
 		}
 		Q.Dialogs.push({
+			emoji: '💸',
 			title: "Send",
 			className: "Communities_profile_transferTokens",
 			content: $("<div>").tool("Assets/web3/transfer", {
@@ -218,6 +219,7 @@ Q.exports(function (options, index, column, data) {
 				unlessLoggedIn: true,
 				onSuccess: { Users: function () {
 					Q.Dialogs.push({
+						emoji: '🤝',
 						title: text.profile.relationships,
 						content: Q.Tool.setUpElementHTML('div', 'Users/labels', {
 							contactUserId: userId,

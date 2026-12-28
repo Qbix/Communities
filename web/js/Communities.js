@@ -493,6 +493,7 @@ var Communities = Q.Communities = Q.plugins.Communities = {
 			}
 
 			Q.Dialogs.push({
+				emoji: '📣',
 				className: 'Communities_promote_dialog',
 				title: content.event.promote.Title,
 				template: {
@@ -862,6 +863,7 @@ var Communities = Q.Communities = Q.plugins.Communities = {
 
 		Q.Text.get("Communities/content", function (err, text) {
 			Q.Dialogs.push({
+				emoji: '👋',
 				title: text.onboarding.Title,
 				// hidden until the tool has a step to show, see Communities/onboarding
 				className: "Communities_onboarding_overlay Communities_onboarding_pending",
