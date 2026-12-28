@@ -9,6 +9,8 @@
 
 /**
  * @class HTTP Communities shareImage
+ * Set Communities/profile/previewColor to something like "#1e1e1e" to have the
+ * gradient fade into that color. Without it, it fades into white.
  * @method get
  * @param {string} $_REQUEST.userId
  */
@@ -47,8 +49,12 @@ function Communities_shareImage_response()
 	}
 
 	$image = imagecreatetruecolor($size, $size);
-	imagefill($image, 0, 0, imagecolorallocate($image, 255, 255, 255));
-	Communities_shareImage_background($image, $size, $user->id);
+	// the image is opaque, since previews show transparent parts as white or black
+	$base = Communities_shareImage_color(
+		Q_Config::get('Communities', 'profile', 'previewColor', null)
+	);
+	imagefill($image, 0, 0, imagecolorallocate($image, $base[0], $base[1], $base[2]));
+	Communities_shareImage_background($image, $size, $user->id, $base);
 	imagealphablending($image, true);
 	imagecopyresampled($image, $source, 0, 0, 0, 0,
 		$size, $size, imagesx($source), imagesy($source));
@@ -62,10 +68,10 @@ function Communities_shareImage_response()
 /**
  * Paints the same gradient the profile column computes in columns/profile.js
  */
-function Communities_shareImage_background($image, $size, $userId)
+function Communities_shareImage_background($image, $size, $userId, $base)
 {
 	$params = Q_Config::get('Communities', 'profile', 'background', array());
-	// an app can change the colors, or set $params to null for plain white
+	// an app can change the colors, or set $params to null for a plain color
 	Q::event('Communities/shareImage/background', @compact('userId'), 'before', false, $params);
 	if ($params === null) {
 		return;
@@ -113,11 +119,25 @@ function Communities_shareImage_background($image, $size, $userId)
 			$rgb = array();
 			for ($c = 0; $c < 3; ++$c) {
 				$v = $colors[$i][$c] * (1 - $f) + $colors[$i + 1][$c] * $f;
-				$rgb[$c] = (int)round(255 + ($v - 255) * $alpha);
+				$rgb[$c] = (int)round($base[$c] + ($v - $base[$c]) * $alpha);
 			}
 			imagesetpixel($image, $x, $y, ($rgb[0] << 16) | ($rgb[1] << 8) | $rgb[2]);
 		}
 	}
+}
+
+/**
+ * Parses "#rgb" or "#rrggbb", and returns white for anything else
+ */
+function Communities_shareImage_color($color)
+{
+	if (preg_match('/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i', (string)$color, $m)) {
+		$color = '#' . $m[1] . $m[1] . $m[2] . $m[2] . $m[3] . $m[3];
+	}
+	if (preg_match('/^#([0-9a-f]{6})$/i', (string)$color, $m)) {
+		return array_map('hexdec', str_split($m[1], 2));
+	}
+	return array(255, 255, 255);
 }
 
 /**

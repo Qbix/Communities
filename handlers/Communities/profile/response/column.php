@@ -199,9 +199,10 @@ function Communities_profile_response_column ($params = array()) {
 
 	// set metas
 	// link previews get the icon on the person's gradient, under 300px so that
-	// WhatsApp and others keep it small. v changes with the icon, for their caches
+	// WhatsApp and others keep it small. v changes with the icon and color, for their caches
 	$image = Q_Uri::interpolateUrl("{{baseUrl}}/action.php/Communities/shareImage"
-		. "?userId=" . urlencode($user->id) . "&v=" . substr(md5($user->icon), 0, 8));
+		. "?userId=" . urlencode($user->id) . "&v=" . substr(md5($user->icon
+			. Q_Config::get('Communities', 'profile', 'previewColor', '')), 0, 8));
 	$url = Q_Uri::interpolateUrl("{{baseUrl}}/profile/$user->id");
 	$description = $greeting;
 	Q_Response::setCommonMetas(compact(
