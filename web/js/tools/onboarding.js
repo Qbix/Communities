@@ -94,7 +94,7 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
         mainCommunityId: Users.communityId,
         steps: [],
         skip: [],
-        dontSkip: ["name"],
+        dontSkip: [],
         current: 0,
         $current: 0,
         duration: 300,
@@ -301,6 +301,10 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
                     if (err) {
                         return;
                     }
+                    // they already said to keep the photo they have
+                    if (!dontSkip && this.getAttribute('keptIcon') === this.fields.icon) {
+                        return tool.next(0);
+                    }
 
                     // // if icon already customized just show it
                     // if (Q.Users.isCustomIcon(this.fields.icon, true)) {
@@ -418,6 +422,13 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
                                 }, 300);
                             });
                             $element.find('.Communities_onboarding_icon_skip').plugin('Q/clickable').click(function () {
+                                // remember it, so they aren't asked again
+                                Streams.get(userId, streamName, function (err) {
+                                    if (!err) {
+                                        this.setAttribute('keptIcon', this.fields.icon);
+                                        this.save();
+                                    }
+                                });
                                 tool.next();
                             });
                             Streams.Stream.onFieldChanged(userId, streamName, 'icon').set(function (fields) {
@@ -772,9 +783,56 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
                 Streams.Interests.load(state.mainCommunityId, true, p.fill('all'));
                 Streams.Interests.forMe(state.mainCommunityId, p.fill('my'));
             },
-            profile: function ($element) {
+            profile: function ($element, checked) {
                 var tool = this;
                 var state = tool.state;
+                var step = state.steps[state.current];
+                var dontSkip = state.dontSkip && state.dontSkip.indexOf(step) >= 0;
+                if (!dontSkip && !checked) {
+                    // skip it without showing anything, if it's all filled in
+                    var names = ['birthday', 'gender', 'height']
+                    .filter(function (k) { return state.profile[k]; })
+                    .map(function (k) { return 'Streams/user/' + k; });
+                    if (state.profile.requireGreeting) {
+                        names.push('Streams/greeting/' + state.mainCommunityId);
+                    }
+                    var missing = 0, waiting = names.length;
+                    var _done = function () {
+                        if (missing || !names.length) {
+                            return state.handlers.profile.call(tool, $element, true);
+                        }
+                        tool.next(0);
+                    };
+                    if (!names.length) {
+                        return _done();
+                    }
+                    var decided = false;
+                    var _decide = _done;
+                    _done = function () {
+                        if (!decided) {
+                            decided = true;
+                            _decide();
+                        }
+                    };
+                    // if the streams don't arrive, show the form anyway
+                    setTimeout(function () {
+                        if (!decided) {
+                            ++missing;
+                            _done();
+                        }
+                    }, 3000);
+                    names.forEach(function (name) {
+                        Streams.get(Users.loggedInUser.id, name, function (err) {
+                            if (err || !this.fields.content) {
+                                ++missing;
+                            }
+                            if (!--waiting) {
+                                _done();
+                            }
+                        });
+                    });
+                    return;
+                }
                 var $te = $(tool.element);
                 var $month = $('<select name="input_birthday_month" />').append(
                     $('<option disabled="disabled" selected="selected">' + Q.getObject("html.profile.Month", state) + '</option>')
@@ -842,11 +900,11 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
                 );
                 var publisherId = Users.loggedInUser.id;
                 var greetingStreamName = 'Streams/greeting/' + state.mainCommunityId;
-                Q.Streams.retainWith(tool)
-                    .get(publisherId, greetingStreamName, function (err, stream) {
-                        Q.Template.render('Communities/onboarding/profile', {
+                // Show the form right away. Its values are filled in as the streams
+                // arrive, so a slow or failed request never leaves the step empty.
+                Q.Template.render('Communities/onboarding/profile', {
                             requiredClass: state.profile.requireGreeting ? 'Communities_onboarding_profile_greetingIsRequired' : '',
-                            personal: Communities.profile.personal,
+                            personal: Q.getObject('profile.personal', Communities) !== false,
                             birthday: state.profile.birthday ? $month[0].outerHTML + $day[0].outerHTML + $year[0].outerHTML : '',
                             gender: state.profile.gender ? $gender[0].outerHTML : '',
                             height: state.profile.height ? $height[0].outerHTML : '',
@@ -866,95 +924,74 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
                             Required: state.html.profile.Required,
                             Done: state.html.Done
                         }, function (err, html) {
-                            var greeting;
+                            if (err) {
+                                console.warn('Communities/onboarding: could not render profile', err);
+                                return;
+                            }
                             $element.html(html).activate();
                             var $greeting = $('.Communities_onboarding_greeting', $element);
-                            $greeting.val(stream.fields.content);
                             $greeting.plugin('Q/autogrow').plugin('Q/placeholders').plugin('Q/clickfocus');
                             var $continue = $('.Communities_continue_button', $element);
                             if (state.profile.requireGreeting) {
-                                if (!stream.fields.content) {
-                                    $continue.addClass('Q_disabled');
-                                }
+                                $continue.addClass('Q_disabled');
                                 $greeting.on('change input', function () {
                                     var val = $greeting.val();
-                                    if (val && val.length > 10) {
-                                        $('.Communities_onboarding_profile')
-                                            .removeClass('Communities_onboarding_profile_greetingIsRequired');
-                                        $continue.removeClass('Q_disabled');
-                                    } else {
-                                        $('.Communities_onboarding_profile')
-                                            .addClass('Communities_onboarding_profile_greetingIsRequired');
-                                        $continue.addClass('Q_disabled');
-                                    }
+                                    var short = !val || val.length <= 10;
+                                    $element.find('.Communities_onboarding_profile')
+                                        .toggleClass('Communities_onboarding_profile_greetingIsRequired', short);
+                                    $continue.toggleClass('Q_disabled', short);
                                 });
                             }
                             $continue.plugin('Q/clickable')
                                 .on(Q.Pointer.fastclick, function () {
-                                    greeting = stream;
-                                    greeting.set('content', $greeting.val());
-                                    greeting.save({
-                                        onSave: function (err) {
-                                            if (err) {
-                                                Q.alert(err);
-                                            } else {
-                                                tool.next();
-                                            }
+                                    if ($continue.hasClass('Q_disabled')) {
+                                        return;
+                                    }
+                                    var content = $greeting.val();
+                                    Streams.get(publisherId, greetingStreamName, function (err) {
+                                        if (err) {
+                                            // don't keep the person stuck here
+                                            console.warn('Communities/onboarding: greeting was not saved', err);
+                                            return tool.next();
                                         }
+                                        var greeting = this;
+                                        greeting.set('content', content);
+                                        greeting.save({
+                                            onSave: function (err) {
+                                                if (err) {
+                                                    Q.alert(err);
+                                                } else {
+                                                    tool.next();
+                                                }
+                                            }
+                                        });
                                     });
                                 });
-                            tool.$('.Communities_onboarding_explanation').plugin('Q/textfill');
-                            var parts = ['greeting'];
-                            if (state.profile.birthday) { parts.push('birthday'); }
-                            if (state.profile.gender) { parts.push('gender'); }
-                            if (state.profile.height) { parts.push('height'); }
-                            var p = Q.pipe(parts,
-                                function (params) {
-                                    var complete = true;
-                                    for (var k in params) {
-                                        if (!params[k][0]) {
-                                            complete = false;
-                                        }
-                                    }
-                                    if (complete) {
-                                        tool.next();
-                                    }
+                            $element.find('.Communities_onboarding_explanation').plugin('Q/textfill');
+                            var _fill = function (name, callback) {
+                                Q.Streams.retainWith(tool).get(publisherId, name, function (err) {
+                                    var content = !err && this.fields.content;
+                                    content && callback(content);
                                 });
-                            Q.Streams.retainWith(tool)
-                                .get(publisherId, "Streams/user/birthday", function (err, stream) {
-                                    if (err) {
-                                        return p.fill('birthday')(false);
-                                    }
-                                    var parts = stream.fields.content.split('-');
-                                    parts[0] && tool.$('select[name=input_birthday_year]').val(parts[0]);
-                                    parts[1] && tool.$('select[name=input_birthday_month]').val(parts[1]);
-                                    parts[2] && tool.$('select[name=input_birthday_day]').val(parts[2]);
-                                    p.fill('birthday')(!!stream.fields.content);
-                                });
-                            Q.Streams.retainWith(tool)
-                                .get(publisherId, "Streams/user/gender", function (err, stream) {
-                                    if (err) {
-                                        return p.fill('gender')(false);
-                                    }
-                                    stream.fields.content && tool.$('select[name=input_gender]').val(stream.fields.content);
-                                    p.fill('gender')(!!stream.fields.content);
-                                });
-                            Q.Streams.retainWith(tool)
-                                .get(publisherId, "Streams/user/height", function (err, stream) {
-                                    if (err) {
-                                        return p.fill('height')(false);
-                                    }
-                                    stream.fields.content && tool.$('select[name=input_height]').val(stream.fields.content);
-                                    p.fill('height')(!!stream.fields.content);
-                                });
-                            Q.Streams.retainWith(tool)
-                                .get(publisherId, greetingStreamName, function (err, stream) {
-                                    greeting = stream;
-                                    p.fill('greeting')(!err && stream.fields.content);
-                                });
+                            };
+                            _fill('Streams/user/birthday', function (content) {
+                                var parts = content.split('-');
+                                parts[0] && $element.find('select[name=input_birthday_year]').val(parts[0]);
+                                parts[1] && $element.find('select[name=input_birthday_month]').val(parts[1]);
+                                parts[2] && $element.find('select[name=input_birthday_day]').val(parts[2]);
+                            });
+                            _fill('Streams/user/gender', function (content) {
+                                $element.find('select[name=input_gender]').val(content);
+                            });
+                            _fill('Streams/user/height', function (content) {
+                                $element.find('select[name=input_height]').val(content);
+                            });
+                            _fill(greetingStreamName, function (content) {
+                                if (!$greeting.val()) {
+                                    $greeting.val(content).trigger('change');
+                                }
+                            });
                         }, {tool: tool});
-                    }
-                );
             },
             relationships: function ($element) {
                 var tool = this;
@@ -1051,8 +1088,9 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
             }
             $next.hide().insertAfter($showing);
             this.$showing = $next;
-            handler.call(this, $next);
+            _runStep(this, handler, $next);
             $showing.removeClass('Communities_onboarding_showing');
+            _ensureShown(this, $next, duration);
             state.transition.call(this, $showing, $next, duration, function () {
                 Q.removeElement($showing, true);
                 _handleUserList(tool, $next);
@@ -1076,7 +1114,7 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
             if (!handler) {
                 throw new Q.Error("Communities/onboarding refresh: no handler for " + step);
             }
-            handler.call(tool, tool.$current);
+            _runStep(tool, handler, tool.$current);
             _handleUserList(tool, tool.$current);
             Q.handle(state.onStep, tool);
             tool.$showing = tool.$('.Communities_onboarding_step').eq(0);
@@ -1096,6 +1134,52 @@ Q.Tool.define("Communities/onboarding", function Communities_onboarding_tool() {
             }
         }
     });
+
+// Runs a step's handler. A step must never be left blank in a dialog that
+// can't be closed: if it's still empty after a while, try once more, and then
+// offer a way to move on.
+function _runStep(tool, handler, $step, retried) {
+    var state = tool.state;
+    var current = state.current;
+    try {
+        handler.call(tool, $step);
+    } catch (e) {
+        console.warn('Communities/onboarding: step ' + state.steps[current] + ' failed', e);
+    }
+    setTimeout(function () {
+        if (state.current !== current || $step.children().length
+        || !$step.closest('html').length) {
+            return;
+        }
+        if (!retried) {
+            return _runStep(tool, handler, $step, true);
+        }
+        var $button = $('<button type="button" class="Q_button Communities_continue_button" />')
+            .text(Q.getObject('html.Continue', state) || 'Continue')
+            .plugin('Q/clickable')
+            .on(Q.Pointer.fastclick, function () {
+                tool.next();
+            });
+        $step.append($button).show();
+    }, 6000);
+}
+
+// Animations can be interrupted, or paused while the camera or photo picker
+// is open, so make sure the newest step really ends up visible.
+function _ensureShown(tool, $step, duration) {
+    var current = tool.state.current;
+    setTimeout(function () {
+        if (tool.state.current !== current || !$step.closest('html').length) {
+            return;
+        }
+        $step.stop(true, true).css({display: 'block', height: '', overflow: ''})
+            .addClass('Communities_onboarding_showing');
+        $step.siblings('.Communities_onboarding_step').each(function () {
+            Q.removeElement(this, true);
+        });
+        tool.$current = $step;
+    }, (duration || 0) + 1000);
+}
 
 // Steps which are already completed call next() without rendering anything,
 // so keep the dialog hidden until the latest step has something in it.

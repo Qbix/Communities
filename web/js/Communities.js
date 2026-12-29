@@ -749,8 +749,12 @@ var Communities = Q.Communities = Q.plugins.Communities = {
 			type: "Streams/chat/message",
 			withMessageTotals: ["Streams/chat/message"]
 		};
-		Streams.retainWith('Communities').get(publisherId, streamName);
-		Streams.Message.get(publisherId, streamName, params);
+		Streams.retainWith('Communities').get(publisherId, streamName, function (err) {
+			// asking for messages one isn't allowed to read only raises an error
+			if (!err && this.testReadLevel('messages')) {
+				Streams.Message.get(publisherId, streamName, params);
+			}
+		});
 	},
 	eventClose: function (eventStream) {
 		var columns = Q.Tool.byId('Q_columns-Communities');

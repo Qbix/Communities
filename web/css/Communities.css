@@ -622,6 +622,9 @@ input[name=query].Communities_eventChooser_input:focus::placeholder {
 }
 
 .Communities_continue_button {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
 	padding: 10px 50px;
 	font-weight: bold;
 	vertical-align: middle;
