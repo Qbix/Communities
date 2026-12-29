@@ -68,6 +68,7 @@ Q.exports(function (options, index, column, data) {
                         }
 
                         Q.Dialogs.push({
+                            emoji: '🗂️',
                             title: "Select series",
                             className: "Communities_NFT_collection_series",
                             content: $("<div>").tool("Streams/related", {

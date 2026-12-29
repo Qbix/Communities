@@ -493,6 +493,7 @@ var Communities = Q.Communities = Q.plugins.Communities = {
 			}
 
 			Q.Dialogs.push({
+				emoji: '📣',
 				className: 'Communities_promote_dialog',
 				title: content.event.promote.Title,
 				template: {
@@ -667,6 +668,25 @@ var Communities = Q.Communities = Q.plugins.Communities = {
 				break;
 		}
 	},
+	/**
+	 * Whether the text contains every word of the query, ignoring case and accents.
+	 * An empty query matches everything. The column filters use this to match on a
+	 * whole card (title, description, price, people) and not only on its title.
+	 * @method matchesQuery
+	 * @static
+	 * @param {String} text
+	 * @param {String} query
+	 * @return {Boolean}
+	 */
+	matchesQuery: function (text, query) {
+		var normalize = function (s) {
+			return s ? String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() : '';
+		};
+		var haystack = normalize(text);
+		return normalize(query).split(/\s+/).filter(Boolean).every(function (word) {
+			return haystack.indexOf(word) >= 0;
+		});
+	},
 	openUserProfile: function (userId) {
 		var columns = Q.Tool.byId("Q_columns-Communities") || Q.Tool.from($(this).closest(".Q_tool.Q_columns_tool"), "Q/columns");
 
@@ -729,8 +749,12 @@ var Communities = Q.Communities = Q.plugins.Communities = {
 			type: "Streams/chat/message",
 			withMessageTotals: ["Streams/chat/message"]
 		};
-		Streams.retainWith('Communities').get(publisherId, streamName);
-		Streams.Message.get(publisherId, streamName, params);
+		Streams.retainWith('Communities').get(publisherId, streamName, function (err) {
+			// asking for messages one isn't allowed to read only raises an error
+			if (!err && this.testReadLevel('messages')) {
+				Streams.Message.get(publisherId, streamName, params);
+			}
+		});
 	},
 	eventClose: function (eventStream) {
 		var columns = Q.Tool.byId('Q_columns-Communities');
@@ -843,8 +867,10 @@ var Communities = Q.Communities = Q.plugins.Communities = {
 
 		Q.Text.get("Communities/content", function (err, text) {
 			Q.Dialogs.push({
+				emoji: '👋',
 				title: text.onboarding.Title,
-				className: "Communities_onboarding_overlay",
+				// hidden until the tool has a step to show, see Communities/onboarding
+				className: "Communities_onboarding_overlay Communities_onboarding_pending",
 				content: $("<div>").tool("Communities/onboarding", Q.extend({
 					communityId: Q.Users.currentCommunityId
 				}, toolOptions)),

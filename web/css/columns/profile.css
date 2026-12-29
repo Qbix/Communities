@@ -144,8 +144,9 @@
 .Q_before.streamName_streams_user_gender { display: block; }
 
 .Communities_profile_section {
-	background: white;
-	color: black;
+	/* take the column's colors, so this is readable on light and dark */
+	background: transparent;
+	color: inherit;
 	text-align: center;
 	overflow-y: auto;
 	overflow-x: hidden;
@@ -206,8 +207,14 @@
 }
 
 .Streams_interests_tool.Streams_interests_anotherUser .Streams_interest_title.Streams_interests_anotherUser {
-	color: var(--interests-text-secondary-color);
+	color: inherit; /* readable on light and dark */
 	margin-right: 5px;
+}
+/* mutual interests: pale red with dark text, whatever the theme */
+.Streams_interests_tool.Streams_interests_anotherUser .Streams_interest_title.Streams_interests_anotherUser.Q_selected {
+	background: var(--interests-bg-selected);
+	color: var(--interests-text-selected-color);
+	border-color: var(--interests-bg-selected);
 }
 
 .Communities_profile_section.Communities_profile_loggedInUser {
@@ -522,4 +529,45 @@
 	.Q_notMobile .Q_column_profile .Communities_profile_content > div {
 		flex-basis: calc(50% - 5px);
 	}
+}
+/* a cutout picture (in a "-nobg" folder) rises over the bottom of the column title */
+.Q_columns_column .Q_column_slot:has(.Communities_column_profile_main_avatar img[src*="-nobg/"]) {
+	margin-top: -20px;
+	padding-bottom: 20px;
+	box-sizing: content-box !important; /* so the slot is as much taller as it is higher */
+	/* clips what scrolls under the title, and leaves the corner with the close button free */
+	clip-path: polygon(
+		0 var(--Communities-popout-clip, 0px),
+		calc(100% - 60px) var(--Communities-popout-clip, 0px),
+		calc(100% - 60px) 20px,
+		100% 20px,
+		100% 100%,
+		0 100%
+	);
+}
+/* no rectangle around a cutout: only a soft shadow that follows its shape */
+.Communities_column_profile_main_avatar img.Users_avatar_icon[src*="-nobg/"],
+.Communities_myProfile .Communities_column_profile_main_avatar img.Users_avatar_icon[src*="-nobg/"] {
+	box-shadow: none;
+	background: transparent;
+	filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.6));
+}
+
+/* a colorful fade behind the profile picture, starting under the column title */
+.Communities_column_profile_main_avatar {
+	isolation: isolate;
+}
+.Communities_column_profile_main_avatar::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background: var(--Communities-profile-fade, none);
+	-webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 65%); /* subtle, gone by two thirds down */
+	mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 65%); /* subtle, gone by two thirds down */
+}
+/* a cutout starts 20px higher, so its head rises above the color into the title */
+.Communities_column_profile_main_avatar:has(img[src*="-nobg/"])::before {
+	top: 20px;
 }

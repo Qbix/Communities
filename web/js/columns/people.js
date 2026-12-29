@@ -66,6 +66,7 @@ Q.exports(function (options, index, column, data) {
 		var _filterByInterests = function () {
 			var $filter = $(this);
 			Q.Dialogs.push({
+				emoji: '🏷️',
 				title: text.people.interests.Title,
 				className: 'Streams_dialog_interests',
 				stylesheet: '{{Q}}/css/tools/expandable.css',
@@ -90,6 +91,7 @@ Q.exports(function (options, index, column, data) {
 			var isCommunityRoles = !Q.Users.loggedInUserId();
 			var key = isCommunityRoles ? 'roles' : 'labels';
 			Q.Dialogs.push({
+				emoji: '👥',
 				title: text.people[key].Title,
 				className: "Communities_dialog_labels",
 				content: Q.Tool.setUpElement("div", "Users/labels", {
@@ -127,11 +129,28 @@ Q.exports(function (options, index, column, data) {
 				icons.push($("<i class='qp-communities-plus'></i>").on(Q.Pointer.fastclick, _invitePeople));
 			}
 
+			// columnFBStyle moves the input out of the tool, so take hold of it first
+			var $nameInput = $userChooser.find('input');
 			$titleContainer.tool('Communities/columnFBStyle', {
 				icons: icons,
-				filter: [$userChooser.find('input')],
+				filter: [$nameInput],
 				applyPlaceholder: false
 			}, 'People_column').activate();
+
+			// The server name search returned no avatars on SQLite, so also narrow the grid that
+			// is already on the page as the name is typed.
+			$nameInput.on('input.communitiesPeople', function () {
+				var query = $(this).val();
+				var $cards = $(">.Users_avatar_tool", $usersBox);
+				var matched = 0;
+				$cards.each(function () {
+					var matches = Communities.matchesQuery($(this).text(), query);
+					matched += matches ? 1 : 0;
+					$(this).attr('data-match', matches);
+				});
+				$(".Communities_no_matches", column).parent()
+					.attr('data-noMatches', query && $cards.length && !matched ? 1 : 0);
+			});
 		}
 		// </apply FaceBook column style>
 

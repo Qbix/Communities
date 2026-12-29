@@ -10,7 +10,8 @@
 	background: #407214;
 	border-color: #A9BD08;
 	box-shadow: 0 0 10px 0 #A9BD08;
-	width: 90%;
+	width: 100%;
+	box-sizing: border-box;
 }
 #page .Communities_column_event button[name=cancelReservation],
 #page .Communities_column_event button[name=cancelRequest],

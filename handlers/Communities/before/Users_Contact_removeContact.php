@@ -11,10 +11,18 @@ function Communities_before_Users_Contact_removeContact($params, &$result)
 		return;
 	}
 	
-	$asUserId = Q::ifset($params, "asUserId", null) ?: Users::loggedInUser(true)->id;
+	$result = false;
+	$asUserId = Q::ifset($params, "asUserId", null);
+	if ($asUserId === false) {
+		$result = true; // the server itself, not on anyone's behalf
+		return;
+	}
+	$asUserId = $asUserId ?: Users::loggedInUser(true)->id;
 
-	if (!Users::isCommunityId($userId)) {
-		$result = true;
+	// See Communities_before_Users_Contact_addContact.
+	if (!Users::isCommunityId($userId) && $userId !== Users::communityId()) {
+		$result = ($asUserId === $userId);
+		return;
 	}
 
 	// skipAccess, because this read *computes* the authorization decision --

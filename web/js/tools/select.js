@@ -56,6 +56,7 @@ Q.Tool.define("Communities/select", function () {
 
 		$te.on(Q.Pointer.fastclick, function () {
 			Q.Dialogs.push({
+				emoji: '👉',
 				title: tool.texts.Title,
 				className: 'Communities_dialog_community',
 				content: Q.Tool.setUpElement('div', 'Users/list', {

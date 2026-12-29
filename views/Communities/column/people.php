@@ -31,6 +31,9 @@
 	'avatar' => array("icon" => 80),
 	'clickable' => true
 ))?>
+<div class="Communities_no_matches">
+	<?php echo Q::ifset($people, 'NoMatches', 'No people match your search.') ?>
+</div>
 <?php
 /*echo Q::tool('Users/people', array(
     "limit" => 100,

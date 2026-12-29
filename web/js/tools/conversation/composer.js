@@ -78,6 +78,7 @@
 					}
 				}, state.interests);
 				Q.Dialogs.push({
+					emoji: '🎯',
 					stylesheet: 'Q/plugins/Q/css/tools/expandable.css',
 					title: title || "Choose an Activity",
 					className: 'Streams_dialog_interests',

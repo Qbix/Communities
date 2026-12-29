@@ -220,8 +220,18 @@ html.Communities_onboarding #columns_slot .Q_column_0 .column_slot {
     border: 1px dotted #eee;
     font-family: "Comic Sans MS", "ChalkboardSE-Regular", "Papyrus";
     font-size: 16px;
-    margin: 0 5%;
-    width: 90%;
+    margin: 0;
+    box-sizing: border-box;
+}
+/* Q/placeholders wraps the textarea and copies its margins onto the wrapper,
+   which Safari gets wrong for percentages, pushing the box off the dialog */
+.Communities_onboarding_profile_greeting {
+    padding: 0 5%;
+}
+.Communities_onboarding_profile_greeting .Q_placeholders_container {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
 }
 .Communities_onboarding_profile_greeting textarea:active {
     background: white;

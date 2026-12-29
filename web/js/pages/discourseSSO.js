@@ -11,6 +11,7 @@ Q.page("Communities/discourseSSO", function () {
         });
     } else {
         Q.Dialogs.push({
+            emoji: '👋',
             title: 'Onboarding',
             className: 'Communities_dialog_community Communities_onboarding_overlay',
             noClose: true,

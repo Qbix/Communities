@@ -59,6 +59,7 @@ Q.Tool.define("Communities/roles", function () {
 		Users.getContacts.cache && Users.getContacts.cache.clear();
 
 		Q.Dialogs.push({
+			emoji: '🎭',
 			title: tool.text.profile.ManageRoles,
 			content: Q.Tool.setUpElementHTML('div', 'Users/labels', {
 				userId: state.communityId,

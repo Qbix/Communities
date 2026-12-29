@@ -622,6 +622,9 @@ input[name=query].Communities_eventChooser_input:focus::placeholder {
 }
 
 .Communities_continue_button {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
 	padding: 10px 50px;
 	font-weight: bold;
 	vertical-align: middle;
@@ -699,6 +702,23 @@ input[name=query].Communities_eventChooser_input:focus::placeholder {
 	padding: 5px 0px;
 }
 
+.Communities_no_matches {
+	display: none;
+	padding: 40px 0;
+	font-style: italic;
+	font-size: 14px;
+	color: #777;
+	text-align: center;
+}
+[data-noMatches="1"] > .Communities_no_matches {
+	display: block;
+}
+
+.Communities_people .Users_list_tool .Users_avatar_tool[data-match=false],
+.Q_column_people .Users_list_tool .Users_avatar_tool[data-match=false] {
+	display: none;
+}
+
 html.Communities .Q_controls_slot img {
 	width: 32px; height: 32px; vertical-align: middle;
 }
@@ -739,6 +759,7 @@ html.Communities_events #content_slot {
 }
 
 .Communities_services_column .Calendars_availability_preview_tool[data-match=false],
+.Communities_availabilities_column .Calendars_availability_preview_tool[data-match=false],
 .Communities_events_column .Calendars_event_preview_tool[data-match=false],
 .Communities_conversations_column .Streams_preview_tool[data-match=false],
 .Communities_filter_location .Places_location_preview_tool[data-match=false] {
@@ -749,6 +770,7 @@ html.Communities_events #content_slot {
 	transition: all 0.5s;
 }
 .Communities_services_column .Calendars_availability_preview_tool[data-match=true],
+.Communities_availabilities_column .Calendars_availability_preview_tool[data-match=true],
 .Communities_events_column .Calendars_event_preview_tool[data-match=true],
 .Communities_conversations_column .Streams_preview_tool[data-match=true],
 .Communities_filter_location .Places_location_preview_tool[data-match=true] {
@@ -1706,6 +1728,10 @@ html .Communities_column_community .Communities_tabs[data-style="icons"] .Commun
 	}
 }
 
+/* the onboarding dialog, before it has a step to show */
+.Communities_onboarding_pending { visibility: hidden !important; }
+.Communities_onboarding_pending * { visibility: hidden !important; }
+
 @media (prefers-color-scheme: dark) {
 	:root {
 		--html-color: white;
@@ -1724,5 +1750,8 @@ html .Communities_column_community .Communities_tabs[data-style="icons"] .Commun
 		--tabs-current-bg-color: #555;
 		--tabs-current-color: white;
 		--tabs-bg-color: #444;
+		--communities-button-plus-color: white;
+		--communities-button-bg-color: #555;
+		--communities-button-color: white;
 	}
 }

@@ -26,6 +26,10 @@ The plugin defines an extensive route table (50+ routes) mapping clean URLs to c
 
 `Communities::events($options)` aggregates events from the community's `Calendars/calendar/{experienceId}` category, filtered by time window, interest, category, or location. Supports location-based discovery via `Places_Interest::byTime()` and `Places_Nearby::byTime()`. Includes events where the logged-in user is the publisher. The "new event" flow presents the Calendars event composer with configurable location and teleconference options.
 
+The time window is applied with `min` and `max` on `Streams::related()`, which no longer reads a `weight` range. The Events column filters by whole-card text (title, description, price and people), and says so with a "No events match your search" line when nothing matches. The Services and People columns filter the same way through `Q.Communities.matchesQuery(text, query)`, which matches when the text contains every word of the query, ignoring case and accents.
+
+The event column's "Cancel Reservation" button asks for confirmation ("You will be refunded in the form of credits") before it calls `Calendars/event` `going('no')`. When a cancellation fee schedule applies, the Calendars tool then shows its own confirm that names the fee, so a cancel on that page takes two confirmations.
+
 ### Services
 
 `Communities::services($options)` lists `Calendars/availability` streams related to the community, filtered similarly to events (by time, interest, location). Services represent bookable time slots backed by `Assets/service` templates.

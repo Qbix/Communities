@@ -27,6 +27,16 @@ function Communities_chat_post()
 	$readLevel = $writeLevel = $adminLevel = 0;
 	$stream = Streams_Stream::fetch($publisherId, $publisherId, $name);
 	if (empty($stream)) {
+		// Charge the private-chat cost on the server, when the chat is first
+		// created. The price comes from Assets/credits/spend/chat/private, not
+		// from the client, and an underfunded user throws here before the chat
+		// is made. Reopening an existing chat does not charge again.
+		if (class_exists('Assets_Credits')) {
+			Assets_Credits::payForAction(array('chat', 'private'), array(
+				'userId' => $userId,
+				'reason' => 'CreatePrivateChat'
+			));
+		}
 		$stream = Streams::create($publisherId, $publisherId, 'Streams/chat', @compact(
 			'name', 'title',
 			'readLevel', 'writeLevel', 'adminLevel'

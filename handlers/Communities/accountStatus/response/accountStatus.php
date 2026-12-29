@@ -18,8 +18,23 @@ function Communities_accountStatus_response_accountStatus()
     if (in_array('icon', $steps)) {
         // check if user has a custom icon
         if (!Users::isCustomIcon($user->icon, !$keepImported)) {
-            $needs[] = 'icon';
-        }   
+            // unless they already said to keep the photo they have
+            $stream = Streams_Stream::fetch($user->id, $user->id, 'Streams/user/icon');
+            if (!$stream or $stream->getAttribute('keptIcon') !== $stream->icon) {
+                $needs[] = 'icon';
+            }
+        }
+    }
+    if (in_array('profile', $steps)) {
+        // the greeting stream may be missing for some users, and clients
+        // aren't allowed to create it, so make sure it's there to save into
+        $communityId = Users::communityId();
+        $greetingName = "Streams/greeting/$communityId";
+        if (!Streams_Stream::fetch($user->id, $user->id, $greetingName)) {
+            Streams::create($user->id, $user->id, 'Streams/greeting', array(
+                'name' => $greetingName
+            ));
+        }
     }
     if (in_array('interests', $steps)) {
         $interests = Streams_Category::getRelatedTo(

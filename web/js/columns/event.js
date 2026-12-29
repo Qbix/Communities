@@ -172,6 +172,7 @@ Q.exports(function (options, index, div, data) {
 			var myqrInterval;
 
 			Q.Dialogs.push({
+				emoji: '🔳',
 				title: text.event.tool.Myqr,
 				className: "Communities_event_myqr",
 				content: $("<div />").addClass("Communities_loading").height(size),

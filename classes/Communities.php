@@ -724,6 +724,12 @@ abstract class Communities
 		$limit = Q::ifset($options, 'limit', Q_Config::get('Communities', 'events', 'limit', 10));
 		$orderBy = true;
 
+		// Streams::related() filters by "min" and "max". It no longer reads a "weight" range (that
+		// option was dropped in a refactor but is still documented), so without these the list
+		// started with the oldest event ever held and showed events long past.
+		$min = $weight ? $fromTime : null;
+		$max = $weight ? $toTime : null;
+
 		// default value
 		$relations = array();
 
@@ -756,7 +762,7 @@ abstract class Communities
 		} else { // show all future events
 			$relations = Streams_RelatedTo::fetchAll(
 				$communityId, array($categoryStreamName),
-				$relationType, @compact("weight", "orderBy", "limit", "offset")
+				$relationType, @compact("weight", "min", "max", "orderBy", "limit", "offset")
 			);
 		}
 
@@ -765,6 +771,8 @@ abstract class Communities
 			$relations = array_merge($relations, Streams_RelatedTo::fetchAll(
 				$communityId, array($categoryStreamName), $relationType, array(
 					"weight" => $weight,
+					"min" => $min,
+					"max" => $max,
 					"where" => array("fromPublisherId" => $user->id),
 					"limit" => $limit,
 					"offset" => $offset

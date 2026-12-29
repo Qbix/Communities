@@ -101,11 +101,16 @@ Q.exports(function (options, index, column, data) {
 	Q.Text.get('Communities/content', function (err, text) {
 		var _filterEvents = function () {
 			var filter = $(this).val();
-			var allEvents = $(".Communities_events_column .Communities_events .Calendars_event_preview_tool");
+			// $eventsColumn, not a new document query: switching tabs takes the column off
+			// the page before the search box is cleared, and it must still be reset
+			var allEvents = $(".Communities_events .Calendars_event_preview_tool", $eventsColumn);
+			var matched = 0;
 			Q.each(allEvents, function () {
 				var $this = $(this);
+				var matches = Q.Communities.matchesQuery($this.text(), filter);
+				matched += matches ? 1 : 0;
 
-				if (!filter || normalizeAscii($(".Calendars_event_titleContent", this).text()).indexOf(normalizeAscii(filter)) >= 0) {
+				if (matches) {
 					if (Q.info.isMobile) {
 						$this.attr('data-match', true);
 					} else {
@@ -119,6 +124,7 @@ Q.exports(function (options, index, column, data) {
 					}
 				}
 			});
+			$eventsColumn.attr('data-noMatches', filter && allEvents.length && !matched ? 1 : 0);
 		};
 
 		var _newEvent = function () {
@@ -198,6 +204,7 @@ Q.exports(function (options, index, column, data) {
 				});
 
 				Q.Dialogs.push({
+					emoji: '📍',
 					title: text.events.SelectLocation,
 					className: "Communities_filter_location",
 					template: {
@@ -301,6 +308,7 @@ Q.exports(function (options, index, column, data) {
 
 		function _filterByInterests() {
 			Q.Dialogs.push({
+				emoji: '🏷️',
 				title: text.events.FilterbyInterest,
 				className: 'Streams_dialog_interests Streams_dialog_interests_preloading',
 				stylesheet: '{{Q}}/css/tools/expandable.css',
@@ -493,6 +501,7 @@ Q.exports(function (options, index, column, data) {
 				}
 			}
 			Q.Dialogs.push({
+				emoji: '📅',
 				title: text.events.FilterByDate,
 				className: 'Communities_dialog_dates',
 				content: $container[0]
