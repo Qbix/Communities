@@ -571,3 +571,5 @@
 .Communities_column_profile_main_avatar:has(img[src*="-nobg/"])::before {
 	top: 20px;
 }
+
+.Communities_profile_editName { cursor: pointer; }

@@ -190,7 +190,30 @@ function Communities_profile_response_column ($params = array()) {
 	end($sizes);
 	$avatarIconSize = key($sizes);
 
+	// who may change this person's photo and name
+	$canEdit = Communities::canEditProfile($loggedInUserId, $userId);
+	$fullName = '';
+	if ($loggedInUserId and $userId != $loggedInUserId
+	and Communities::isProfileManager($loggedInUserId)) {
+		// give managers access to this member's streams, or take it away
+		Communities::syncProfileAccess($userId);
+	}
+	if ($canEdit) {
+		$nameStreams = Streams::fetch($userId, $userId, array(
+			'Streams/user/firstName', 'Streams/user/lastName'
+		));
+		$parts = array();
+		foreach ($nameStreams as $nameStream) {
+			if ($nameStream and $nameStream->content !== '') {
+				$parts[$nameStream->name] = $nameStream->content;
+			}
+		}
+		$fullName = trim(Q::ifset($parts, 'Streams/user/firstName', '')
+			. ' ' . Q::ifset($parts, 'Streams/user/lastName', ''));
+	}
+
 	$column = Q::view("Communities/column/profile.php", @compact(
+		'canEdit', 'fullName',
 		'user', 'userId', 'loggedInUserId', 'loggedInUser', 'labelTitles', 'isAdmin', 'avatarIconSize',
 		'labelIcons', 'hasLabelsClass', 'classes', 'results', 'currentTab', 'hasWallet', 'links',
 		'allowedCryptoActions', 'shortDisplayName', 'can', 'labelsInfo', 'blocked', 'supportedSocials',

@@ -23,7 +23,8 @@
 			"Streams/inviteDialog": ["Communities/before/Streams_inviteDialog"],
 			"Communities/community/create": ["Communities/before/Communities_community_create"],
 			"Users/Contact/addContact": ["Communities/before/Users_Contact_addContact"],
-			"Users/Contact/removeContact": ["Communities/before/Users_Contact_removeContact"]
+			"Users/Contact/removeContact": ["Communities/before/Users_Contact_removeContact"],
+			"Q/Utils/canWriteToPath": ["Communities/before/Q_Utils_canWriteToPath"]
 		},
 		"handlersAfterEvent": {
 			"Q/session/start": ["Communities/after/Q_session_start"],
@@ -32,7 +33,9 @@
 			"Users/register": ["Communities/after/Users_register"],
 			"Places/location/changed": ["Communities/after/Places_location_changed"],
 			"Communities/community/create": ["Communities/after/Communities_community_create"],
-			"Q/configure": ["Communities/after/Q_configure"]
+			"Q/configure": ["Communities/after/Q_configure"],
+			"Users/Contact/addContact": ["Communities/after/Users_Contact_addContact"],
+			"Users/Contact/removeContact": ["Communities/after/Users_Contact_removeContact"]
 		},
 		"routes@end": {
 			"community/:communityId": { "module": "Communities", "action": "community" }

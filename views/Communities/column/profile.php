@@ -1,8 +1,8 @@
-<div id="Communities_profile_column" class="Q_big_prompt Communities_profile_content <?=$classes?>" data-userId="<?=$user->id?>">
+<div id="Communities_profile_column" class="Q_big_prompt Communities_profile_content <?=$classes?>" data-userId="<?=$user->id?>"<?php if ($canEdit): ?> data-canEdit="true" data-fullName="<?=Q_Html::text($fullName)?>"<?php endif; ?>>
 	<?php echo Q::tool("Users/avatar", array(
 		'userId' => $user->id,
 		'icon' => $avatarIconSize,
-		'editable' => ($userId == $loggedInUserId) ? array('icon', 'name') : false,
+		'editable' => $canEdit ? array('icon') : false,
 		'className' => 'Q_square Communities_column_profile_main_avatar',
 		'iconAttributes' => array(
 			'dontLazyload' => true

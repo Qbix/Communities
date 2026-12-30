@@ -254,6 +254,8 @@
 			"Instructions": "In each of the next {{1}} categories,<br>{{2}} all the activities you are interested in.<br>This is how you connect with other people in the community."
 		},
 		"profile": {
+			"EditName": "Edit Name",
+			"FullName": "Full name",
 			"Profile": "Basic info to help match you with people:",
 			"Birthday": "Please enter your birthday:",
 			"Placeholder": "Who are you and what do you do? Tell people something interesting or unique about yourself.",

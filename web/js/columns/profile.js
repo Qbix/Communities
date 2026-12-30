@@ -57,6 +57,44 @@ Q.exports(function (options, index, column, data) {
 	var userId = $communitiesProfileContent.attr('data-userId');
 	var loggedInUserId = Users.loggedInUserId();
 
+	// those who are allowed to can tap the title to change the name
+	var $title = $('.Q_title_slot', column);
+	$title.removeClass('Communities_profile_editName').off(Q.Pointer.fastclick);
+	if ($communitiesProfileContent.attr('data-canEdit')) {
+		$title.addClass('Communities_profile_editName')
+		.on(Q.Pointer.fastclick, function () {
+			Q.Text.get('Communities/content', function (err, text) {
+				var t = (text && text.profile) || {};
+				Q.prompt(null, function (fullName) {
+					fullName = (fullName || '').trim();
+					if (!fullName) {
+						return;
+					}
+					Q.req('Communities/profileName', ['name'], function (err, response) {
+						var msg = Q.firstErrorMessage(err, response && response.errors);
+						if (msg) {
+							return Q.alert(msg);
+						}
+						var name = response.slots.name;
+						$title.text(name.displayName);
+						$communitiesProfileContent.attr('data-fullName', name.fullName);
+						Q.Streams.Avatar.get.forget(userId);
+						Q.Streams.get.forget(userId, 'Streams/user/firstName');
+						Q.Streams.get.forget(userId, 'Streams/user/lastName');
+					}, {
+						method: 'post',
+						fields: {userId: userId, fullName: fullName}
+					});
+				}, {
+					title: t.EditName || 'Edit Name',
+					placeholder: t.FullName || 'Full name',
+					initialText: $communitiesProfileContent.attr('data-fullName'),
+					maxLength: 100
+				});
+			});
+		});
+	}
+
 	// the colors behind this person's picture, see _background below
 	var background = userId && _background(userId);
 	if (background) {

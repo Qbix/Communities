@@ -1133,4 +1133,118 @@ abstract class Communities
 	static $communities = array();
 
 	static $cache = array(); // info for the current page
+
+	/**
+	 * Whether this person is an owner or admin of the app's own community.
+	 * Deliberately not the current community, because anyone who creates
+	 * a community of their own is its owner.
+	 * @method isProfileManager
+	 * @static
+	 * @param {string} $userId
+	 * @return {boolean}
+	 */
+	static function isProfileManager($userId)
+	{
+		return $userId and (bool)Users::roles(
+			Users::communityId(),
+			Q_Config::get('Communities', 'community', 'admins', array('Users/owners', 'Users/admins')),
+			array(),
+			$userId
+		);
+	}
+
+	/**
+	 * Whether $asUserId may change the photo and name of $userId.
+	 * People can change their own. Managers can change those of members
+	 * who aren't managers.
+	 * @method canEditProfile
+	 * @static
+	 * @param {string} $asUserId
+	 * @param {string} $userId
+	 * @return {boolean}
+	 */
+	static function canEditProfile($asUserId, $userId)
+	{
+		if (!$asUserId or !$userId) {
+			return false;
+		}
+		if ($asUserId === $userId) {
+			return true;
+		}
+		return !Users::isCommunityId($userId)
+			and self::isProfileManager($asUserId)
+			and !self::isProfileManager($userId);
+	}
+
+	/**
+	 * Makes the photo and name streams of a member inherit access from a stream
+	 * which lets managers edit them, or stops that if the person is a manager.
+	 * @method syncProfileAccess
+	 * @static
+	 * @param {string} $userId
+	 */
+	static function syncProfileAccess($userId)
+	{
+		if (!$userId or Users::isCommunityId($userId)) {
+			return;
+		}
+		$communityId = Users::communityId();
+		$name = 'Communities/profile/managers';
+		$manage = !self::isProfileManager($userId);
+		if ($manage) {
+			self::saveProfileManagersStream($communityId, $name);
+		}
+		$streams = Streams::fetch($userId, $userId, array(
+			'Streams/user/icon', 'Streams/user/firstName', 'Streams/user/lastName'
+		));
+		foreach ($streams as $stream) {
+			if (!$stream) {
+				continue;
+			}
+			if ($manage) {
+				// capped, so that no label on the source stream can give more than editing
+				$stream->inheritAccessSet($communityId, $name, array(
+					Streams_Stream::numericReadLevel('max'),
+					Streams_Stream::numericWriteLevel('edit'),
+					0
+				));
+			} else if ($stream->inheritAccess) {
+				$stream->inheritAccessUnset($communityId, $name);
+			}
+		}
+	}
+
+	/**
+	 * Creates, if needed, the stream that gives managers access to members' profiles.
+	 * It gives nobody else any access.
+	 */
+	private static function saveProfileManagersStream($communityId, $name)
+	{
+		if (!Streams_Stream::fetch($communityId, $communityId, $name)) {
+			Streams::create($communityId, $communityId, 'Streams/category', array(
+				'name' => $name,
+				'title' => 'Profile managers',
+				'readLevel' => 0,
+				'writeLevel' => 0,
+				'adminLevel' => 0
+			), array('skipAccess' => true));
+		}
+		$labels = Q_Config::get('Communities', 'community', 'admins', array('Users/owners', 'Users/admins'));
+		foreach ($labels as $label) {
+			$access = new Streams_Access();
+			$access->publisherId = $communityId;
+			$access->streamName = $name;
+			$access->ofUserId = '';
+			$access->ofContactLabel = $label;
+			$access->ofParticipantRole = '';
+			if ($access->retrieve()) {
+				continue;
+			}
+			$access->readLevel = Streams_Stream::numericReadLevel('max');
+			$access->writeLevel = Streams_Stream::numericWriteLevel('edit');
+			$access->adminLevel = -1;
+			$access->grantedByUserId = $communityId;
+			$access->save();
+		}
+	}
 }
